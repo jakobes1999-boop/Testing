@@ -15,3 +15,5 @@ def x_le(y): return np.interp(np.abs(y), y_kant(_x), _x)
 def planform():
     y = np.linspace(0, Y_TIP, 4001); c = (X_TE - x_le(y)) / 1e3; S = 2 * np.trapezoid(c, y / 1e3)
     return dict(S=S, b=2 * Y_TIP / 1e3, MAC=2 * np.trapezoid(c**2, y / 1e3) / S)
+# V-hale 45 grader: dx = flyttet fram, kort = hvor mye bakkropp og dyse kortes [mm]
+VHALE = dict(bak=dict(dx=0., kort=0.), tett=dict(dx=75., kort=45.), opp=dict(dx=140., kort=80.))

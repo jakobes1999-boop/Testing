@@ -16,7 +16,7 @@ def sh(cmd, cwd, log):
 def mesh(root, name, flaps, hale, lev):
     import cfd_skall_mini as g
     c = root / f"mesh_{name}"; shutil.rmtree(c, ignore_errors=True); c.mkdir(parents=True)
-    m = g.bygg(flaps, hale, name.startswith("v")); m.apply_scale(1e-3); (c / "constant/triSurface").mkdir(parents=True); m.export(c / "constant/triSurface/fly.stl")
+    m = g.bygg(flaps, hale, next((k for k in ("tett", "opp") if k in name), "bak") if name.startswith("v") else None); m.apply_scale(1e-3); (c / "constant/triSurface").mkdir(parents=True); m.export(c / "constant/triSurface/fly.stl")
     w(c / "system/controlDict", H("dictionary", "controlDict") + "application snappyHexMesh;startFrom startTime;startTime 0;stopAt endTime;endTime 1;deltaT 1;writeControl timeStep;writeInterval 1;writeFormat ascii;")
     w(c / "system/fvSchemes", H("dictionary", "fvSchemes") + "ddtSchemes{default none;}gradSchemes{default Gauss linear;}divSchemes{default none;}laplacianSchemes{default none;}interpolationSchemes{default linear;}snGradSchemes{default corrected;}")
     w(c / "system/fvSolution", H("dictionary", "fvSolution"))

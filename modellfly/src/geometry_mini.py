@@ -23,7 +23,9 @@ def hoved(nx=90, n=44):
     m = trimesh.Trimesh(V, np.concatenate(F), process=True); m.fix_normals(); return m
 def ring(x, a, bu, bl, y0=0, z0=0, n=48):
     t = np.linspace(0, 2 * np.pi, n, endpoint=False); z = np.sin(t); return np.stack([np.full(n, x), y0 + a * np.cos(t), z0 + np.where(z > 0, bu, bl) * z], -1)
-def bakkropp(): return loft([ring(475, 30, 21, 18), ring(525, 37, 27.2, 23.3), ring(560, 40, 26.5, 23), ring(605, 37, 23.5, 20.5), ring(646, 31, 20.5, 17.8)])
+def bakkropp(kort=0.):
+    f = lambda x: 540 + (x - 540) * (1 - kort / 106.)  # bare delen bak vingen kortes
+    return loft([ring(475, 30, 21, 18), ring(525, 37, 27.2, 23.3), ring(f(560), 40, 26.5, 23), ring(f(605), 37, 23.5, 20.5), ring(f(646), 31, 20.5, 17.8)])
 def ving(rot, tip, tc, plass, n=24):
     s = .5 * (1 - np.cos(np.linspace(0, np.pi, n))); R = []
     for xl, c, p in (rot, tip):
@@ -42,17 +44,17 @@ def hjul(x, y, z, r, b):
     m = trimesh.creation.cylinder(r, b, sections=36); m.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0))); m.apply_translation((x, y, z)); return m
 def stang(p, q, r=1.1): return trimesh.creation.cylinder(r, segment=(p, q), sections=10)
 bo = lambda op, *m: getattr(trimesh.boolean, op)(list(m), engine="manifold")
-def lag(finner=True):
+def lag(finner=True, kort=0.):
     f = d.FLAPERON; D = {}; hel = hoved(); kutt = []
     for sd, nv in ((1, "h"), (-1, "v")):
         ym = sd * (f["y0"] + f["y1"]) / 2; b = f["y1"] - f["y0"]; xh = d.X_TE - f["chord"]
         kutt.append(boks(xh + 30, ym, 0, 60, b, 60)); D["flaperon_" + nv] = bo("intersection", hel, boks(xh + 31.2, ym, 0, 60, b - 1.6, 60)); D["hale_" + nv] = hale(sd)
-    n = d.DYSE; innv = []
+    n = {**d.DYSE, 'x0': d.DYSE['x0'] - kort, 'x1': d.DYSE['x1'] - kort}; innv = []
     # innløp under nesekanten, 120 % av viftearealet til sammen: to ellipser
     Av = np.pi / 4 * (30**2 - 13**2); a, b = 13.5, 1.2 * Av / 2 / np.pi / 13.5
     for sd in (1, -1): innv.append(ror([(238, sd * 27, -21, a, b * 1.15), (256, sd * 27, -15.5, a, b), (292, sd * 23, -8, 12, 9), (332, sd * 14, -1, 10, 12), (VIFTE_X, sd * 6, Z_AKSE, 9, 15)]))
     kanal = bo("union", *innv, ror([(VIFTE_X - 4, 0, Z_AKSE, 15.5, 15.5), (VIFTE_X + 30, 0, Z_AKSE, 15.5, 15.5), (n["x0"], 0, Z_AKSE, 14.5, 14.5), (n["x1"] + 2, 0, Z_AKSE, 13.2, 13.2)]))
-    skall = bo("difference", bo("union", hel, bakkropp(), *([finne(1), finne(-1)] if finner else [])), *kutt, *innv)
+    skall = bo("difference", bo("union", hel, bakkropp(kort), *([finne(1), finne(-1)] if finner else [])), *kutt, *innv)
     D["skall"] = skall; D["kanal"] = kanal
     D["dyse"] = bo("difference", ror([(n["x0"], 0, Z_AKSE, n["r0"], n["r0"]), (n["x1"], 0, Z_AKSE, n["r1"], n["r1"])]), ror([(n["x0"] - 2, 0, Z_AKSE, 14.6, 14.6), (n["x1"] + 2, 0, Z_AKSE, 13.2, 13.2)]))
     hus = trimesh.creation.annulus(15.2, VIFTE_R, VIFTE_L, sections=48); hus.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (0, 1, 0))); hus.apply_translation((VIFTE_X + VIFTE_L / 2, 0, Z_AKSE)); D["viftehus"] = hus

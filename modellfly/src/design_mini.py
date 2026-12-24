@@ -1,12 +1,12 @@
 """KORP mini: 40 cm spenn, 30 mm innvendig vifte, haleflate, to finner. Mål i mm, x bakover fra nesen."""
 import numpy as np
-X_CHINE, Y_CHINE, SWEEP, Y_TIP, X_TE = 225., 50., 50., 200., 510.
+X_CHINE, Y_CHINE, SWEEP, Y_TIP, X_TE = 270., 50., 50., 200., 555.  # nesen forlenget 45 mm for å få batteriet langt nok fram
 T = np.tan(np.radians(SWEEP)); X_TIP = X_CHINE + (Y_TIP - Y_CHINE) * T
-BAK = dict(x1=600., y=40.)                                       # bakkropp
+BAK = dict(x1=645., y=40.)                                       # bakkropp
 FLAPERON = dict(y0=56., y1=192., chord=32.)
-HALE = dict(y0=38., y1=150., x_le=540., cr=95., ct=60., sweep=38.)   # helbevegelig haleflate
-FINNE = dict(y=36., x_le=462., cr=105., ct=52., h=80., sweep=42., cant=12., ror=24.)
-DYSE = dict(x0=600., x1=632., r0=18., r1=15.)
+HALE = dict(y0=38., y1=150., x_le=585., cr=95., ct=60., sweep=38.)   # helbevegelig haleflate
+FINNE = dict(y=36., x_le=507., cr=105., ct=52., h=80., sweep=42., cant=12., ror=24.)
+DYSE = dict(x0=645., x1=677., r0=18., r1=15.)
 def y_kant(x):
     s = np.clip(np.asarray(x, float) / X_CHINE, 0, 1)
     return np.where(np.asarray(x) <= X_CHINE, 2 + (Y_CHINE - 2) * (1 - (1 - s)**1.9)**.9, np.minimum(Y_CHINE + (x - X_CHINE) / T, Y_TIP))

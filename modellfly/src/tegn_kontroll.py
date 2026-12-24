@@ -24,19 +24,19 @@ fig = plt.figure(figsize=(14, 13.2), facecolor=SURF)
 fig.text(.04, .963, "Kontrollflatene på KORP mini", fontsize=20, weight="bold"); fig.text(.04, .94, "Sett ovenfra, 40 cm spenn. Forslag tegnet fra designmålene, ikke ferdig simulert", fontsize=11.5, color=INK2)
 a = fig.add_axes([.04, .37, .92, .56]); F = {}
 for s in (1, -1): F["flap", s] = F["hale", s] = AKT; F["ror", s] = OPT
-F["dyse", 1] = OPT; fly(a, F); a.set_xlim(-560, 560); a.set_ylim(-695, 15)
+F["dyse", 1] = OPT; fly(a, F); a.set_xlim(-560, 560); a.set_ylim(-740, 15)
 def lab(t, sub, xy, to, ha):
     a.annotate("", xy, to, arrowprops=dict(arrowstyle="-", color=INK2, lw=1, shrinkA=4), zorder=9); k = 8 if ha == "left" else -8
     a.text(to[0] + k, to[1] + 8, t, ha=ha, va="center", fontsize=13, weight="bold"); a.text(to[0] + k, to[1] - 10, sub, ha=ha, va="top", fontsize=10.8, color=INK2, linespacing=1.4)
-lab("Flaperon, 2 stk.", "Balanseror og flaps i samme flate.\nÉn servo på hver vinge", (165, -494), (255, -360), "left")
-lab("Haleflate, 2 halvdeler", "Hele flaten vipper og styrer nesen\nopp og ned. Én felles servo", (100, -610), (255, -560), "left")
+lab("Flaperon, 2 stk.", "Balanseror og flaps i samme flate.\nÉn servo på hver vinge", (165, -539), (255, -360), "left")
+lab("Haleflate, 2 halvdeler", "Hele flaten vipper og styrer nesen\nopp og ned. Én felles servo", (100, -655), (255, -605), "left")
 lab("Finner, 2 stk.", "Faste. Holder nesen rett fram", tuple(finne(-1)[:2].mean(0)), (-255, -330), "right")
 lab("Sideror (valgfritt)", "Ikke nødvendig på mini", tuple(finne(-1, True).mean(0)), (-255, -465), "right")
-lab("Vippbar dyse (senere)", "Thrust vectoring på 60 cm-flyet", (-10, -625), (-255, -590), "right")
+lab("Vippbar dyse (senere)", "Thrust vectoring på 60 cm-flyet", (-10, -670), (-255, -635), "right")
 sm = [("Nesen opp", {("hale", 1): UP, ("hale", -1): UP}, "Halens bakkant opp"), ("Rull mot høyre", {("flap", 1): UP, ("flap", -1): DOWN}, "Høyre opp, venstre ned"),
       ("Start og landing", {("flap", 1): DOWN, ("flap", -1): DOWN, ("hale", 1): UP, ("hale", -1): UP}, "Begge ned 10–20°,\nhalen balanserer")]
 for i, (t, f, u) in enumerate(sm):
-    b = fig.add_axes([.06 + i * .31, .085, .25, .215]); fly(b, f); b.set_xlim(-330, 330); b.set_ylim(-720, 10)
+    b = fig.add_axes([.06 + i * .31, .085, .25, .215]); fly(b, f); b.set_xlim(-330, 330); b.set_ylim(-765, 10)
     for (k, s), c in f.items():
         q = (flap(s) if k == "flap" else hale(s)).mean(0); b.text(q[0] + (70 if k == "hale" else 0) * s, q[1] - (42 if k == "flap" else 0), "▲" if c == UP else "▼", ha="center", va="center", fontsize=12, color=INK, zorder=10)
     fig.text(.185 + i * .31, .325, t, ha="center", fontsize=14, weight="bold"); fig.text(.185 + i * .31, .072, u, ha="center", va="top", fontsize=11, color=INK2)

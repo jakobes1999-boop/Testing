@@ -1,11 +1,11 @@
 """Lukket ytre form av KORP mini til CFD (innløp og dyse tettet). flaps: bakkant ned [grader], hale: bakkant opp [grader]."""
 import sys, numpy as np, trimesh, design_mini as d, geometry_mini as g
-def v_hale(sd, hale, dx=0., sk=1., vinkel=45., **_):
+def v_hale(sd, hale, dx=0., sk=1., vinkel=45., z0=10., **_):
     """V-hale (vinkel over horisontalen, sk = skala mot dagens haleflate), erstatter hale og finner."""
     h = {**d.HALE, 'cr': d.HALE['cr'] * sk, 'ct': d.HALE['ct'] * sk}; l = (h['y1'] - h['y0']) * sk; c, q_ = np.cos(np.radians(vinkel)), np.sin(np.radians(vinkel))
-    th = lambda x, t, q: np.stack([x, sd * (30 + q * c - t * q_), 10 + q * q_ + t * c], -1)
+    th = lambda x, t, q: np.stack([x, sd * (30 + q * c - t * q_), z0 + q * q_ + t * c], -1)
     x0 = h['x_le'] - 15 - dx; m = g.ving((x0, h['cr'], -8.), (x0 + l * g.tan(h['sweep']), h['ct'], l), .06, th)
-    m.apply_transform(trimesh.transformations.rotation_matrix(-np.radians(hale), (0, 1, 0), (x0 + 47 * sk, 0, 10))); return m
+    m.apply_transform(trimesh.transformations.rotation_matrix(-np.radians(hale), (0, 1, 0), (x0 + 47 * sk, 0, z0))); return m
 def bygg(flaps=0., hale=0., v=None):
     k = d.VHALE[v] if v else dict(dx=0., kort=0.)
     m = g.hoved(150, 60); p = m.vertices.copy(); f = d.FLAPERON; y = np.abs(p[:, 1])

@@ -18,7 +18,15 @@ def planform():
     return dict(S=S, b=2 * Y_TIP / 1e3, MAC=2 * np.trapezoid(c**2, y / 1e3) / S)
 # V-hale 45 grader: dx = flyttet fram, kort = hvor mye bakkropp og dyse kortes [mm]
 VHALE = dict(bak=dict(dx=0., kort=0.), tett=dict(dx=75., kort=45.), opp=dict(dx=140., kort=80.))
-def sett(b=400., krum=0., flapkorde=32.):
+def sett(b=400., krum=0., flapkorde=32., sveip=50.):
     """Bytt vinge: spenn b [mm], krumning (0.02 = 2 %), dybde på flaperon [mm]."""
-    global Y_TIP, X_TIP, _x, FLAPERON, KRUM
+    global Y_TIP, X_TIP, _x, FLAPERON, KRUM, SWEEP, T
+    SWEEP = sveip; T = np.tan(np.radians(sveip))
     Y_TIP = b / 2; X_TIP = X_CHINE + (Y_TIP - Y_CHINE) * T; _x = np.linspace(0, X_TIP, 9001); KRUM = krum; FLAPERON = {**FLAPERON, "y1": Y_TIP - 8, "chord": flapkorde}
+# Kandidater i optimaliseringen: (vinge, V-hale). z0 = høyden på halens rot
+_V = dict(b=440., krum=.02, flapkorde=50.)
+KAND = dict(
+    k1=(_V, dict(dx=0., kort=0., sk=1.2, vinkel=35.)),
+    k2=(_V, dict(dx=60., kort=36., sk=1.3, vinkel=35.)),
+    k3=(_V, dict(dx=0., kort=0., sk=1.2, vinkel=35., z0=-4.)),
+    k4=({**_V, "sveip": 45.}, dict(dx=0., kort=0., sk=1.2, vinkel=35.)))

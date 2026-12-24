@@ -9,8 +9,8 @@ def fly(navn, r, bat, skinn=270., halefl=270.):
     print(f"{navn:46s} {m:6.1f} g  batteri {bat} g ved x={xb:.0f}  plass {g.plass(xb-27, xb+27, 28)}")
 foer = [(22, 375), (12, 425), (10, 380), (15, 387), (10, 226), (14, 389), (10, 222), (8, 225), (5, 290), (3, 345)]
 fly("dagens", foer, 33)
-ny = [(22, 375), (12, 425), (10, 380), (15, 387), (7, 226), (5, 440), (4.7, 290), (10, 222), (8, 225), (3, 290), (3, 345), (2, 330)]  # siste: fester til understell
-fast = [q for q in ny if q != (3, 290)]; stell = fast + [(8, 385), (4, 215)]; tvc = [(7, 655)]
+ny = [(22, 375), (12, 425), (10, 380), (15, 387), (7, 152), (7, 440), (3.5, 470), (10, 152), (8, 225), (3, 290), (3, 345), (2, 330)]  # siste: fester til understell
+fast = [q for q in ny if q != (3, 290)]; stell = fast + [(8, 385), (4, 215)]; tvc = [(3.2, 668)]  # klaffer 1,8 + sidevegger 0,9 + stag 0,5; ingen egen servo
 if __name__ == "__main__":
     for n, r in (("lettere deler, 300 mAh", ny), ("med understell", stell), ("med vippbar dyse", ny + tvc), ("med understell og vippbar dyse", stell + tvc)):
         for b in (26,): fly(n, r, b)
@@ -21,5 +21,3 @@ if __name__ == "__main__":
     print("ved 13 m/s: hale %.3f, dyse %.3f" % (q * (13 / 6)**2 * .0075 * 15, .131 * .9 * 9.81 * np.sin(np.radians(15)) * .295))
     print("fri vinkel understell %.1f grader; velting bakover %.1f" % (np.degrees(np.arctan((82 - 17) / (646 - 385))), np.degrees(np.arctan(25 / 82))))
     for W in (.222, .231): print("landing 20 grader, flaps 10:", W, round(float((2 * W * 9.81 / (1.225 * .1058 * 1.0084))**.5), 2))
-    fram = lambda r: [(a, 180) if (a, b) == (10, 222) else (a, 185) if (a, b) == (7, 226) else (a, b) for a, b in r]
-    for h in (200., 150.): fly("dyse, hale i ramme+folie %d g/m2" % h, fram(ny + tvc), 26, halefl=h); fly("dyse+understell, ramme+folie %d" % h, fram(stell + tvc), 26, halefl=h)

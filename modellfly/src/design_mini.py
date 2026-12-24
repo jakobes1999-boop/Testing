@@ -39,3 +39,5 @@ KAND.update(
     k8=(dict(b=440., sveip=45., **_W), dict(dx=75., kort=0., sk=.75, vinkel=50., lav=True)))
 # Endelig utgave: k8 med større og brattere finner (retningsstabilitet)
 KAND["k9"] = (KAND["k8"][0], dict(dx=45., kort=0., sk=.8, vinkel=60., lav=True))
+# k10: som k9, men 45 mm kortere nese (alt bak innløpet på x = 238 er likt)
+KAND["k10"] = (KAND["k9"][0], {**KAND["k9"][1], "nese": 45.})

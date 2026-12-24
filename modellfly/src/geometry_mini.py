@@ -24,6 +24,9 @@ def hoved(nx=90, n=44):
     F = [q(I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]), q(J[:-1, :-1], J[:-1, 1:], J[1:, 1:], J[1:, :-1]), q(I[:-1, -1], I[1:, -1], J[1:, -1], J[:-1, -1]),
          q(I[:-1, 0], J[:-1, 0], J[1:, 0], I[1:, 0]), q(I[0, :-1], I[0, 1:], J[0, 1:], J[0, :-1]), q(I[-1, :-1], J[-1, :-1], J[-1, 1:], I[-1, 1:])]
     m = trimesh.Trimesh(V, np.concatenate(F), process=True); m.fix_normals(); return m
+def kortnese(m, k, x0=238.):
+    """Kort ned nesen k mm med jevn overgang; spissen flyttes fra x = 0 til x = k."""
+    m = m.copy(); v = m.vertices.copy(); w = np.clip(1 - v[:, 0] / x0, 0, None); v[:, 0] += k * w**2; m.vertices = v; return m
 def ring(x, a, bu, bl, y0=0, z0=0, n=48):
     t = np.linspace(0, 2 * np.pi, n, endpoint=False); z = np.sin(t); return np.stack([np.full(n, x), y0 + a * np.cos(t), z0 + np.where(z > 0, bu, bl) * z], -1)
 def bakkropp(kort=0.):

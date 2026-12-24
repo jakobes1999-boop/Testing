@@ -8,7 +8,7 @@ def v_hale(sd, hale, dx=0., sk=1., vinkel=45., z0=10., **_):
     m.apply_transform(trimesh.transformations.rotation_matrix(-np.radians(hale), (0, 1, 0), (x0 + 47 * sk, 0, z0))); return m
 def bygg(flaps=0., hale=0., v=None):
     k = d.VHALE[v] if v else dict(dx=0., kort=0.)
-    m = g.hoved(150, 60); p = m.vertices.copy(); f = d.FLAPERON; y = np.abs(p[:, 1])
+    m = g.kortnese(g.hoved(150, 60), k.get('nese', 0.)); p = m.vertices.copy(); f = d.FLAPERON; y = np.abs(p[:, 1])
     w = np.clip((y - f["y0"]) / 3, 0, 1) * np.clip((f["y1"] - y) / 3, 0, 1); p[:, 2] -= np.clip(p[:, 0] - (d.X_TE - f["chord"]), 0, None) * np.tan(np.radians(flaps)) * w
     m = trimesh.Trimesh(p, m.faces, process=False); D = [m, g.bakkropp(k['kort'])] + ([v_hale(1, 0 if k.get('lav') else hale, **k), v_hale(-1, 0 if k.get('lav') else hale, **k)] if v else [g.finne(1), g.finne(-1)])
     for s in () if v and not k.get('lav') else (1, -1):

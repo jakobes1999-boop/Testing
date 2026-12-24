@@ -9,7 +9,7 @@ def fly(navn, r, bat, skinn=270., halefl=270.):
     print(f"{navn:46s} {m:6.1f} g  batteri {bat} g ved x={xb:.0f}  plass {g.plass(xb-27, xb+27, 28)}")
 foer = [(22, 375), (12, 425), (10, 380), (15, 387), (10, 226), (14, 389), (10, 222), (8, 225), (5, 290), (3, 345)]
 fly("dagens", foer, 33)
-ny = [(22, 375), (12, 425), (10, 380), (15, 387), (7, 152), (7, 440), (3.5, 470), (10, 152), (8, 225), (3, 290), (3, 345), (2, 330)]  # siste: fester til understell
+ny = [(22, 375), (12, 425), (10, 380), (11, 387), (11, 163), (7, 440), (3.5, 470), (13, 163), (8, 225), (3, 290), (3, 345), (2, 330)]  # siste: fester til understell
 fast = [q for q in ny if q != (3, 290)]; stell = fast + [(8, 385), (4, 215)]; tvc = [(3.2, 668)]  # klaffer 1,8 + sidevegger 0,9 + stag 0,5; ingen egen servo
 if __name__ == "__main__":
     for n, r in (("lettere deler, 300 mAh", ny), ("med understell", stell), ("med vippbar dyse", ny + tvc), ("med understell og vippbar dyse", stell + tvc)):

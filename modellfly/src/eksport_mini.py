@@ -1,14 +1,14 @@
 """Samler mini-flyet med innmat til web/model.json og STL-filer."""
 import json, base64, numpy as np, design_mini as d, geometry_mini as g, trimesh
 from cfd_skall_mini import v_hale
-CG, NP = 360., 386.                      # NP fra CFD (4-12 grader); batteri 3S 300 mAh, 48x17x17 mm
+CG, NP = 360., 386.                      # NP fra CFD (4-12 grader); x måles fra opprinnelig nesespiss; ny spiss er på x = 45
 vg, vh = d.KAND["k9"]; d.sett(**vg)
 D = g.lag(False); D["finner"] = trimesh.util.concatenate([v_hale(s, 0, **vh) for s in (1, -1)])
 from slanking import ny, stell, tvc, kropp, hale, fin
 FOLIE = 200.  # hale og finner som printet ramme med folie [g/m2 overflate]; skallet ellers 270
 NAVN = ["Ribber og motorfeste", "Karbonrør og hengsler", "Lim og skruer", "Vifte med motor", "Fartsregulator", "2 servoer til flapsene", "Servo til halen", "Mottaker og gyro", "Kabler", "Slitesåle", "Sugeluker", "Fester til understell"]
-KR, HF = kropp[0] * 270, (hale[0] + fin[0]) * FOLIE; BAT = {"500": (47, 58, 17, 30)}   # Häcker 3S 500 mAh 25C: vekt, lengde, bredde, høyde
-def bal(r, mb): m = sum(a for a, _ in r) + mb + KR + HF; return m, (m * CG - sum(a * b for a, b in r) - KR * kropp[1] - (hale[0] * hale[1] + fin[0] * fin[1]) * FOLIE) / mb
+NESE = 45.; dN = 0.0055581 * 270; KR, HF = kropp[0] * 270 - dN, (hale[0] + fin[0]) * FOLIE; BAT = {"500": (47, 58, 17, 30), "350": (31, 42, 21, 22)}   # Häcker 3S 500 mAh 25C: vekt, lengde, bredde, høyde
+def bal(r, mb): m = sum(a for a, _ in r) + mb + KR + HF; return m, (m * CG - sum(a * b for a, b in r) - (kropp[0] * 270 * kropp[1] - dN * 54.7) - (hale[0] * hale[1] + fin[0] * fin[1]) * FOLIE) / mb
 KOMBO = {}
 for ks, rs in (("t", ny), ("u", stell)):
     for kd, rd in (("f", []), ("v", tvc)):
@@ -18,8 +18,9 @@ L = [("Kropp og vinge i LW-PLA", KR, 0), ("Hale og finner, ramme med folie", HF,
 lb = [g.boks(352, s * 14, -20, 28, 17, 26) for s in (1, -1)]; hel = g.hoved(); ned = hel.copy(); ned.apply_translation((0, 0, 1.2))
 for s, n in ((1, "h"), (-1, "v")): D["luke_" + n] = trimesh.boolean.intersection([trimesh.boolean.difference([hel, ned], engine="manifold"), g.boks(352, s * 14, -20, 27, 16, 26)], engine="manifold")
 stl = trimesh.boolean.union([trimesh.boolean.difference([D["skall"], *lb], engine="manifold"), D["finner"]], engine="manifold"); D["skall"] = trimesh.boolean.difference([D["skall"], *lb], engine="manifold")
+stl = g.kortnese(stl, NESE); D["skall"] = g.kortnese(D["skall"], NESE)  # 45 mm kortere nese
 cat = trimesh.util.concatenate
-D["batteri"] = g.boks(xb, 0, -2, 58, 17, 30); D["regulator"] = g.boks(152, 0, -8, 30, 16, 7); D["gyro"] = g.boks(152, 0, 5, 24, 16, 10)
+D["batteri"] = g.boks(KOMBO["tf500"][1], 0, -2, 58, 17, 30); D["batteri2"] = g.boks(KOMBO["tf350"][1], 0, 0, 42, 21, 22); D["regulator"] = g.boks(163, 0, -8, 30, 16, 7); D["gyro"] = g.boks(163, 0, 5, 24, 16, 10)
 D["servoer"] = cat([g.boks(440, s * 47, 0, 20, 20, 8.5) for s in (1, -1)] + [g.boks(470, 0, 22, 20, 18, 8.2)])
 D["karbon"] = cat([g.stang((452, -180, 1.5), (452, 180, 1.5), 2)] + [g.stang((482, 8, 22), (590, 24, 14), .8)])
 zb = lambda x, y: -float(g.halve(np.array([float(x)]), np.array([float(abs(y))]))[1][0])
@@ -52,4 +53,5 @@ for k, me in D.items():
     if k == "skall": stl.export(g.UT / "stl/korp_mini_skall.stl")
     v = np.round(me.vertices * 40).astype("<i2"); ut["deler"][k] = [base64.b64encode(v.tobytes()).decode(), base64.b64encode(me.faces.astype("<u2").tobytes()).decode()]; assert len(v) < 65536
 (g.UT / "web/model.json").write_text(json.dumps(ut)); print({k: len(m.faces) for k, m in D.items()}, (g.UT / "web/model.json").stat().st_size)
-print("innmat innenfor skallet:", {k: round(float(np.mean([-g.halve(np.array([v[0]]), np.array([abs(v[1])]))[1][0] <= v[2] <= g.halve(np.array([v[0]]), np.array([abs(v[1])]))[0][0] for v in D[k].vertices if v[0] < 500])), 2) for k in ("batteri", "regulator", "gyro", "servoer", "viftehus")})
+_g = np.linspace(0, 238, 500); gml = lambda x: np.interp(x, _g + NESE * (1 - _g / 238)**2, _g) if x < 238 else x  # ny x -> x i opprinnelig nese
+print("innmat innenfor skallet:", {k: round(float(np.mean([-g.halve(np.array([gml(v[0])]), np.array([abs(v[1])]))[1][0] <= v[2] <= g.halve(np.array([gml(v[0])]), np.array([abs(v[1])]))[0][0] for v in D[k].vertices if v[0] < 500])), 2) for k in ("batteri", "batteri2", "regulator", "gyro", "servoer", "viftehus")})

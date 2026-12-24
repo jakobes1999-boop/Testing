@@ -10,8 +10,8 @@ def bygg(flaps=0., hale=0., v=None):
     k = d.VHALE[v] if v else dict(dx=0., kort=0.)
     m = g.hoved(150, 60); p = m.vertices.copy(); f = d.FLAPERON; y = np.abs(p[:, 1])
     w = np.clip((y - f["y0"]) / 3, 0, 1) * np.clip((f["y1"] - y) / 3, 0, 1); p[:, 2] -= np.clip(p[:, 0] - (d.X_TE - f["chord"]), 0, None) * np.tan(np.radians(flaps)) * w
-    m = trimesh.Trimesh(p, m.faces, process=False); D = [m, g.bakkropp(k['kort'])] + ([v_hale(1, hale, **k), v_hale(-1, hale, **k)] if v else [g.finne(1), g.finne(-1)])
-    for s in () if v else (1, -1):
+    m = trimesh.Trimesh(p, m.faces, process=False); D = [m, g.bakkropp(k['kort'])] + ([v_hale(1, 0 if k.get('lav') else hale, **k), v_hale(-1, 0 if k.get('lav') else hale, **k)] if v else [g.finne(1), g.finne(-1)])
+    for s in () if v and not k.get('lav') else (1, -1):
         h = g.hale(s); h.apply_transform(trimesh.transformations.rotation_matrix(-np.radians(hale), (0, 1, 0), (632, 0, g.Z_AKSE))); D.append(h)
         # rotkloss lukker spalten mellom hale og kropp
         r = g.ving((590, 84, 26.), (590, 84, 39.), .06, lambda x, t, p, s=s: np.stack([x, np.full_like(x, s * p), t + g.Z_AKSE], -1)); r.apply_transform(trimesh.transformations.rotation_matrix(-np.radians(hale), (0, 1, 0), (632, 0, g.Z_AKSE))); D.append(r)

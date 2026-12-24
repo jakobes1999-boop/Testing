@@ -30,3 +30,10 @@ KAND = dict(
     k2=(_V, dict(dx=60., kort=36., sk=1.3, vinkel=35.)),
     k3=(_V, dict(dx=0., kort=0., sk=1.2, vinkel=35., z0=-4.)),
     k4=({**_V, "sveip": 45.}, dict(dx=0., kort=0., sk=1.2, vinkel=35.)))
+# Runde 2b: mindre pilform mot nesen-opp-tendens; k8 = lav haleflate + skrå V-finner (F-22-oppsett)
+_W = dict(krum=.02, flapkorde=50.)
+KAND.update(
+    k5=(dict(b=420., sveip=40., **_W), dict(dx=0., kort=0., sk=1.1, vinkel=35.)),
+    k6=(dict(b=440., sveip=45., **_W), dict(dx=0., kort=0., sk=1.15, vinkel=25., z0=-2.)),
+    k7=(dict(b=420., sveip=40., **_W), dict(dx=0., kort=0., sk=1.15, vinkel=25., z0=-2.)),
+    k8=(dict(b=440., sveip=45., **_W), dict(dx=75., kort=0., sk=.75, vinkel=50., lav=True)))

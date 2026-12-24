@@ -50,7 +50,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;p
 <div><h2>Bladet er vridd 38 grader</h2><p>Spissen beveger seg mer enn dobbelt så fort som roten. Derfor må bladet ligge flatere ytterst for at luften skal treffe det riktig.</p><div id="vin"></div><p class="s">Vinkel mellom bladet og flyretningen, midlet over bladet.</p></div>
 </div></section>
 <section class="band"><div class="w g">
-<div><h2>Diameteren betyr mest</h2><p>Beregnet skyvekraft i ro med samme motor og samme strøm. 40 mm gir enda mer, men får ikke plass i flyet.</p><div id="val"></div><p class="s">Forskjellene er mer sikre enn selve nivået, som kan bomme med ca. 10 %. 3 til 12 blader gir under 4 % forskjell.</p></div>
+<div><h2>Diameteren betyr mest</h2><p>Beregnet skyvekraft i ro med samme motor og samme strøm. 40 mm gir 8 % mer i ro, men bare 3 % mer i flyfart (13 m/s). Den krever også tykkere hale og større innløp.</p><div id="val"></div><p class="s">Forskjellene er mer sikre enn selve nivået, som kan bomme med ca. 10 %. 3 til 12 blader gir under 4 % forskjell.</p></div>
 <div><h2>Smalt nav foran</h2><p>Motoren krever et nav på 14,4 mm bak rotoren. Foran trengs bare plass til fire skruer, så der er navet 10,8 mm.</p><p>Det gir mer åpning for luften og 25 % lavere belastning på bladroten, der strømmen lettest slipper bladet. Skyvekraften øker ca. 1 %.</p></div>
 </div></section>
 <section class="band"><div class="w g">
@@ -61,7 +61,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;p
 <script>{
 const $=i=>document.getElementById(i),T=window.THREE;
 $('vin').innerHTML=[['Ved roten',31,''],['Midt på',62,''],['Ved spissen',69,'x']].map(([n,v,c])=>`<div class="b ${c}"><span>${n}</span><u style="width:${v/69*100}%"></u><em>${v}°</em></div>`).join('');
-$('val').innerHTML=[['30 mm',118,''],['35 mm uten ledeskovler',121,''],['35 mm, rett nav',133,''],['35 mm, smalt nav',134,'x'],['40 mm, for stor',144,'']].map(([n,v,c])=>`<div class="b ${c}"><span>${n}</span><u style="width:${v/144*100}%"></u><em>${v} g</em></div>`).join('');
+$('val').innerHTML=[['30 mm',118,''],['35 mm uten ledeskovler',121,''],['35 mm, rett nav',133,''],['35 mm, smalt nav',134,'x'],['40 mm, smalt nav',144,'']].map(([n,v,c])=>`<div class="b ${c}"><span>${n}</span><u style="width:${v/144*100}%"></u><em>${v} g</em></div>`).join('');
 const say={samlet:'Slik sitter viften i flyet. Rotoren er rød. Farten er vist i sakte film.',snitt:'Huset er skåret opp. Motoren sitter midt i luftstrømmen og blir kjølt av den.',spreng:'Fra venstre: trakt til testbenken, nesekon, rotor, motor, hus med ledeskovler og halekon.'},luftsay=' Rotoren skyver luften bakover og setter den i spinn. Ledeskovlene bak retter den ut igjen.';
 const st={vis:'samlet',luft:'pa',fra:'skra'},views={skra:[-2.2,.42],side:[-Math.PI/2,.06],foran:[-3.05,.05],bak:[-.5,.35]};let need=()=>{};
 const upd=()=>{document.querySelectorAll('.ctl button').forEach(b=>{const[k,v]=b.id.split('-');b.setAttribute('aria-pressed',st[k]===v)});$('say').textContent=say[st.vis]+(st.luft==='pa'&&st.vis!=='spreng'?luftsay:'');need()};

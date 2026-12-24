@@ -37,3 +37,5 @@ KAND.update(
     k6=(dict(b=440., sveip=45., **_W), dict(dx=0., kort=0., sk=1.15, vinkel=25., z0=-2.)),
     k7=(dict(b=420., sveip=40., **_W), dict(dx=0., kort=0., sk=1.15, vinkel=25., z0=-2.)),
     k8=(dict(b=440., sveip=45., **_W), dict(dx=75., kort=0., sk=.75, vinkel=50., lav=True)))
+# Endelig utgave: k8 med større og brattere finner (retningsstabilitet)
+KAND["k9"] = (KAND["k8"][0], dict(dx=45., kort=0., sk=.8, vinkel=60., lav=True))

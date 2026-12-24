@@ -18,7 +18,10 @@ def mesh(root, name, flaps, hale, lev):
     kd = re.match(r"k\d+", name)
     if kd: vg, d.VHALE[name] = d.KAND[kd[0]]; d.sett(**vg)
     c = root / f"mesh_{name}"; shutil.rmtree(c, ignore_errors=True); c.mkdir(parents=True)
-    m = g.bygg(flaps, hale, next((k for k in ("tett", "opp") if k in name), "bak") if name.startswith("v") else (name if kd else None)); m.apply_scale(1e-3); (c / "constant/triSurface").mkdir(parents=True); m.export(c / "constant/triSurface/fly.stl")
+    m = g.bygg(flaps, hale, next((k for k in ("tett", "opp") if k in name), "bak") if name.startswith("v") else (name if kd else None)); m.apply_scale(1e-3)
+    ym = re.search(r"y(\d+)$", name)  # navn som slutter på y<grader>: hel modell i skrå luftstrøm
+    if ym: import trimesh; m.apply_transform(trimesh.transformations.rotation_matrix(-np.radians(float(ym[1])), (0, 0, 1), (XCG, 0, 0)))
+    (c / "constant/triSurface").mkdir(parents=True); m.export(c / "constant/triSurface/fly.stl")
     w(c / "system/controlDict", H("dictionary", "controlDict") + "application snappyHexMesh;startFrom startTime;startTime 0;stopAt endTime;endTime 1;deltaT 1;writeControl timeStep;writeInterval 1;writeFormat ascii;")
     w(c / "system/fvSchemes", H("dictionary", "fvSchemes") + "ddtSchemes{default none;}gradSchemes{default Gauss linear;}divSchemes{default none;}laplacianSchemes{default none;}interpolationSchemes{default linear;}snGradSchemes{default corrected;}")
     w(c / "system/fvSolution", H("dictionary", "fvSolution"))
@@ -26,6 +29,7 @@ def mesh(root, name, flaps, hale, lev):
 vertices((-2.4 0 -3)(4.8 0 -3)(4.8 3 -3)(-2.4 3 -3)(-2.4 0 3)(4.8 0 3)(4.8 3 3)(-2.4 3 3));
 blocks(hex(0 1 2 3 4 5 6 7)(48 20 40) simpleGrading(1 1 1));
 boundary(inn{type patch;faces((0 4 7 3)(0 3 2 1));}ut{type patch;faces((1 2 6 5)(4 5 6 7));}side{type patch;faces((3 7 6 2));} sym{type symmetryPlane;faces((0 1 5 4));});""")
+    if ym: p = c / "system/blockMeshDict"; p.write_text(re.sub(r"\((-2\.4|4\.8) 0 (-?3)\)", r"(\1 -3 \2)", p.read_text()).replace("(48 20 40)", "(48 40 40)").replace("sym{type symmetryPlane;faces ((0 1 5 4));}", "side2{type patch;faces ((0 1 5 4));}"))
     w(c / "system/surfaceFeatureExtractDict", H("dictionary", "surfaceFeatureExtractDict") + "fly.stl{extractionMethod extractFromSurface;extractFromSurfaceCoeffs{includedAngle 140;}writeObj no;}")
     w(c / "system/snappyHexMeshDict", H("dictionary", "snappyHexMeshDict") + f"""
 castellatedMesh true;snap true;addLayers true;
@@ -48,7 +52,7 @@ def solve(root, name, al, it):
     c = root / f"{name}_a{al:g}"; shutil.rmtree(c, ignore_errors=True); (c / "constant").mkdir(parents=True)
     (c / "constant/polyMesh").symlink_to(root / f"mesh_{name}/constant/polyMesh")
     a = np.radians(al); u = f"({V*np.cos(a):.6f} 0 {V*np.sin(a):.6f})"; k = 1.5 * (0.003 * V) ** 2; om = k / (5 * d.NU)
-    bc = lambda far, wall: "boundaryField{sym{type symmetryPlane;}side{type slip;}inn{%s}ut{%s}fly{%s}}" % (*far, wall)
+    bc = lambda far, wall: "boundaryField{" + ("side2{type slip;}" if re.search(r"y\d+$", name) else "sym{type symmetryPlane;}") + "side{type slip;}inn{%s}ut{%s}fly{%s}}" % (*far, wall)
     fs = lambda v: (f"type fixedValue;value uniform {v};", f"type inletOutlet;inletValue uniform {v};value uniform {v};")
     w(c / "0/U", H("volVectorField", "U") + f"dimensions [0 1 -1 0 0 0 0];internalField uniform {u};" + bc(fs(u), "type noSlip;"))
     w(c / "0/p", H("volScalarField", "p") + "dimensions [0 2 -2 0 0 0 0];internalField uniform 0;" + bc(("type zeroGradient;", "type fixedValue;value uniform 0;"), "type zeroGradient;"))

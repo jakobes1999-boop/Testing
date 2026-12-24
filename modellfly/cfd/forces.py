@@ -35,10 +35,13 @@ def forces(case, tm):
     T = case / str(tm); p = field(T / "p", 1)[oc, 0]; U = field(T / "U", 3)[oc]; nut = patch(T / "nut", nf)
     a = np.linalg.norm(A, axis=1); n = A / a[:, None]; h = np.abs(((C - cc) * n).sum(1)); Ut = U - (U * n).sum(1)[:, None] * n
     Fp = p[:, None] * A; Fv = (d.NU + nut)[:, None] * Ut / h[:, None] * a[:, None]; F = Fp + Fv   # A peker ut av domenet = inn i flyet
-    ut = np.sqrt((d.NU + nut) * np.linalg.norm(Ut, axis=1) / h); q = .5 * V**2 * P["S"] / 2
+    ut = np.sqrt((d.NU + nut) * np.linalg.norm(Ut, axis=1) / h); ym = re.search(r"y(\d+)_a", case.name); q = .5 * V**2 * P["S"] / (1 if ym else 2)  # hel modell ved skrå luftstrøm
     L = np.array([-np.sin(al), 0, np.cos(al)]); D = np.array([np.cos(al), 0, np.sin(al)]); r = C - [XCG, 0, 0]
     My = r[:, 2] * F[:, 0] - r[:, 0] * F[:, 2]
-    return dict(CL=F.sum(0) @ L / q, CD=F.sum(0) @ D / q, CDv=Fv.sum(0) @ D / q, Cm=My.sum() / q / P["MAC"], yplus=float(np.median(ut * h / d.NU)))
+    ek = {}
+    if ym:  # positiv Cnb = nesen dreies tilbake mot luftstrømmen; Clb < 0 = ruller vekk fra sideluften
+        be = np.radians(float(ym[1])); M = np.cross(r, F).sum(0); ek = dict(Cnb=M[2] / q / P["b"] / be, Clb=(M[0] * np.cos(be) - M[1] * np.sin(be)) / q / P["b"] / be)
+    return dict(**ek, CL=F.sum(0) @ L / q, CD=F.sum(0) @ D / q, CDv=Fv.sum(0) @ D / q, Cm=My.sum() / q / P["MAC"], yplus=float(np.median(ut * h / d.NU)))
 if __name__ == "__main__":
     for c in sys.argv[1:]:
         for t in sorted(int(x.name) for x in Path(c).iterdir() if x.name.isdigit() and int(x.name) > 0): print(Path(c).name, t, {k: round(float(v), 4) for k, v in forces(c, t).items()}, flush=True)

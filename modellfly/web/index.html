@@ -36,7 +36,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-vis
 @media(max-width:640px){#key{display:flex}#stage{height:330px}.b{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.6em}}
 </style></head><body>
 <section class="band" id="top"><div class="w">
-<div id="head"><h1>KORP mini</h1><p>44 cm spenn, 69 cm langt, ca. <span id="hv">241</span> g, innvendig 30 mm vifte</p></div>
+<div id="head"><h1>KORP mini</h1><p>44 cm spenn, 69 cm langt, ca. <span id="hv">244</span> g, innvendig 35 mm vifte</p></div>
 <div id="stage"><div id="msg">Laster 3D-modellen …</div><svg aria-hidden="true"></svg><div id="lab"></div></div>
 <div id="key"></div>
 <div class="ctl"><div id="c1"><i>Vis</i></div><div id="c2"><i>Kontrollflater</i></div><div id="c5"><i>Start</i></div><div id="c7"><i>Dyse</i></div><div id="c8"><i>Batteri</i></div><div id="c6"><i>Luftstrøm fra CFD</i></div><div id="c3"><i>Se fra</i></div></div>
@@ -50,7 +50,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-vis
 
 <section class="band" style="padding-top:0"><div class="w g">
 <div><h2>Vekt: <span id="mg">20</span> g <span id="ou">under</span> grensen</h2><p>Under 250 g gjelder de enkleste reglene. Tabellen viser flyet til start fra tralle. Understell gir 9 g mer, og vippbar dyse gir 3 g mer. Vil du ha begge deler, må du bruke batteriet på 350 mAh, som sparer 16 g.</p><div id="mass"></div><p class="s">Skallet er regnet fra 3D-flaten med 0,45 mm vegg i LW-PLA. Hale og finner er en printet ramme med folie. Batteri, servoer, motor, regulator, gyro og mottaker har butikkens vekt. Resten er anslag til delene er veid.</p></div>
-<div><h2>Rund innløpskanten</h2><p>En avrundet kant gir mer enn et større innløp. Tallene er beregnet skyvekraft i ro ved 57 W, med printet vifte og motoren fra Elefun.</p><div id="thr"></div>
+<div><h2>Rund innløpskanten</h2><p>En avrundet kant gir mer enn et større innløp. Tallene er beregnet skyvekraft i ro ved 57 W, med printet 35 mm vifte og motoren fra Elefun.</p><div id="thr"></div>
 <h2 style="margin-top:36px">Flaps korter starten</h2><p>Beregnet rullestrekning før flyet letter fra trallen, med sugeluker og 10° flaps. Start på asfalt, ikke gress.</p><div id="to"></div></div>
 </div></section>
 
@@ -65,8 +65,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-vis
 <script>{
 const $=i=>document.getElementById(i),T=window.THREE,L=688,N0=45,pc=x=>(x-N0)/L*100+'%';
 const row=(a,max)=>a.map(([n,v,u,x])=>`<div class="b${x?' x':''}"><span>${n}</span><u style="width:${v/max*100}%"></u><em>${String(v).replace('.',',')} ${u}</em></div>`).join('');
-$('thr').innerHTML=row([['Skarp kant',95,'g'],['Skarp, 50 % større',113,'g'],['Avrundet kant',118,'g'],['Avrundet, 20 % større',120,'g',1]],120);
-$('to').innerHTML=row([['Asfalt, uten',11.5,'m'],['Asfalt, med flaps',10.6,'m',1],['Kort gress, uten',38.1,'m'],['Kort gress, med flaps',30.4,'m',1]],38.1);
+$('thr').innerHTML=row([['Skarp kant',108,'g'],['Skarp, 50 % større',128,'g'],['Avrundet kant',134,'g'],['Avrundet, 20 % større',136,'g',1]],136);
+$('to').innerHTML=row([['Asfalt, uten',10.4,'m'],['Asfalt, med flaps',9.6,'m',1],['Kort gress, uten',27.2,'m'],['Kort gress, med flaps',22.7,'m',1]],27.2);
 const say={rett:'Alle flater i nøytral.',opp:'Halens bakkant går opp. Halen presses ned, og nesen løfter seg.',rull:'Høyre flaperon går opp og venstre ned. Flyet ruller mot høyre.',land:'Begge flaperonene går ned og gir mer løft. Halen går litt opp for å holde nesen.'};
 const st={vis:'ute',man:'rett',fra:'skrå',tralle:'med',luft:'av',dyse:'fast',batt:'500'};let need=()=>{};
 const grp=(id,key,o)=>{for(const[k,t]of o){const b=document.createElement('button');b.textContent=t;b.id=key+'-'+k;b.onclick=()=>{st[key]=k;if(key==='luft'&&k!=='av'){st.tralle='fly';st.vis='ute';st.man=k==='20'?'land':'rett'}else if(key!=='fra'&&key!=='luft')st.luft='av';upd()};$(id).append(b)}};
@@ -91,9 +91,9 @@ function geo([vs,fs],px=0,pz=0,py=0){const v=dec(vs,Int16Array),f=dec(fs,Uint16A
 const root=new T.Group;root.position.set(-355,0,-10);sc.add(root);
 const mat=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.55,metalness:.15,...o}),skin=mat(0x23272b),A={};
 const col={kanal:0x4fb3ea,viftehus:0xd9dee2,rotor:0xc8161d,batteri:0xf0b429,batteri2:0xf0b429,regulator:0x2fa36b,gyro:0x7b5cd6,servoer:0x2f6fd0,karbon:0x111111,saale:0xc8161d,tralle:0xf0b429,finner:0,luke_h:0x4fb3ea,luke_v:0x4fb3ea,understell:0x9aa3aa,tvc_fast:0x5b6670,tvc_opp:0xf2f4f5,tvc_ned:0xf2f4f5,tvc_horn:0xf0b429,tvc_stag:0xf0b429,dyse:0x8f979d};
-const piv={flaperon_h:[M.hengsel,0],flaperon_v:[M.hengsel,0],luke_h:[338,-22],luke_v:[338,-22],tvc_opp:[664,9.4],tvc_ned:[664,-6.4],tvc_horn:[632,1.5],hale_h:[632,1.5],hale_v:[632,1.5],rotor:[0,1.5]};
+const piv={flaperon_h:[M.hengsel,0],flaperon_v:[M.hengsel,0],luke_h:[338,-22],luke_v:[338,-22],tvc_opp:[664,10.4],tvc_ned:[664,-7.4],tvc_horn:[632,1.5],hale_h:[632,1.5],hale_v:[632,1.5],rotor:[0,1.5]};
 for(const[k,d]of Object.entries(M.deler)){const p=piv[k]||[0,0],mt=k==='skall'||k==='finner'?skin:k in piv&&!/rotor|luke|tvc/.test(k)?mat(0x3b4147):mat(col[k]);if(k==='kanal'){mt.transparent=true;mt.opacity=.28;mt.depthWrite=false}const m=new T.Mesh(geo(d,...p),mt);m.position.set(p[0],p[2]||0,p[1]);root.add(m);A[k]=m}
-const jet=new T.Mesh(new T.BoxGeometry(150,34,13),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.32,side:2,depthWrite:false}));jet.position.set(101,0,-7.9);A.tvc_opp.add(jet);
+const jet=new T.Mesh(new T.BoxGeometry(150,42,16),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.32,side:2,depthWrite:false}));jet.position.set(101,0,-8.9);A.tvc_opp.add(jet);
 const path=s=>new T.CatmullRomCurve3([[150,s*36,-46],[225,s*28,-27],[256,s*27,-15],[292,s*23,-8],[332,s*14,-1],[375,s*7,1.5],[480,s*5,1.5],[645,s*4,1.5],[800,s*5,1.5]].map(p=>new T.Vector3(...p))),cu=[path(1),path(-1)],np=90,pg=new T.BufferGeometry;pg.setAttribute('position',new T.BufferAttribute(new Float32Array(np*3),3));
 const air=new T.Points(pg,new T.PointsMaterial({color:0xffffff,size:9,transparent:true,opacity:.95,depthTest:false}));air.frustumCulled=false;air.renderOrder=5;root.add(air);
 const luft={};fetch('luft.json').then(r=>r.json()).then(J=>{const S=['#1f6fd6','#6fb6f0','#f4f4f0','#ff9a4d','#e02020'].map(c=>new T.Color(c)),far=f=>{const t=Math.max(0,Math.min(3.999,(f-.4)/1.2*4)),k=t|0;return S[k].clone().lerp(S[k+1],t-k)};
@@ -107,7 +107,7 @@ let W=0,H=0;const ro=new ResizeObserver(()=>{W=stage.clientWidth;H=stage.clientH
 let drag=null;cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;taz-=(e.clientX-drag[0])*.008;tel=Math.max(-1.2,Math.min(1.5,tel+(e.clientY-drag[1])*.006));az=taz;el=tel;drag=[e.clientX,e.clientY]};cv.onpointerup=cv.onpointercancel=()=>drag=null;
 cv.onkeydown=e=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(k){e.preventDefault();taz+=k[0];tel=Math.max(-1.2,Math.min(1.5,tel+k[1]))}};
 need=()=>{if(st.fra!==last){last=st.fra}[taz,tel]=views[last]};document.querySelectorAll('#c1 button,#c2 button,#c5 button,#c6 button,#c7 button,#c8 button').forEach(b=>{const f=b.onclick;b.onclick=()=>{const k=[taz,tel];f();[taz,tel]=k}});
-const lab={ute:[['Innløp under kanten',250,30,-20],['Skrå finne, 60°',610,62,60],['Sugeluke',352,-14,-24],['Flaperon',540,150,2],['Lav hale',655,-110,2],['Slitesåle',300,0,-29,'s'],['Hovedhjul',385,-79,-66,'u'],['Nesehjul',212,0,-66,'u'],['Vippbar klaff',680,0,10,'v'],['Sidevegg',676,-19,1.5,'v'],['Arm på halen',632,21,18,'v'],['Stag',650,17,18,'v'],['Starttralle',235,-80,-49,'t'],['Dyse',677,0,2,'f'],['Chine, skarp nesekant',170,-38,0]],inni:[['Batteri',M.kombo['tf500'][1],0,10],['Mottaker og gyro',163,0,10],['Fartsregulator',163,0,-9],['Luftkanal',300,-24,-8],['Vifte med motor',387,0,18],['Servo',440,-47,4],['Servo til halen',470,0,26],['Karbonrør',452,140,0]]};
+const lab={ute:[['Innløp under kanten',250,30,-20],['Skrå finne, 60°',610,62,60],['Sugeluke',352,-14,-24],['Flaperon',540,150,2],['Lav hale',655,-110,2],['Slitesåle',300,0,-29,'s'],['Hovedhjul',385,-79,-66,'u'],['Nesehjul',212,0,-66,'u'],['Vippbar klaff',680,0,10,'v'],['Sidevegg',676,-23,1.5,'v'],['Arm på halen',632,21,18,'v'],['Stag',650,17,18,'v'],['Starttralle',235,-80,-49,'t'],['Dyse',677,0,2,'f'],['Chine, skarp nesekant',170,-38,0]],inni:[['Batteri',M.kombo['tf500'][1],0,10],['Mottaker og gyro',163,0,10],['Fartsregulator',163,0,-9],['Luftkanal',300,-24,-8],['Vifte med motor',387,0,18],['Servo',440,-47,4],['Servo til halen',470,0,26],['Karbonrør',452,140,0]]};
 const svg=stage.querySelector('svg'),v3=new T.Vector3;
 function labels(){if(st.luft!=='av'){svg.innerHTML=$('lab').innerHTML=$('key').innerHTML='';return}lab.inni[0][1]=batx+M.kombo['tf'+st.batt][1];const s=lab[st.vis].filter(a=>!a[4]||a[4]===(st.tralle==='med'?'t':st.tralle==='stell'?'u':'')||a[4]==='s'&&st.tralle!=='stell'||a[4]===(st.dyse==='vipp'?'v':'f')&&(last==='dyse'||/yse|klaff/.test(a[0]))).map(([t,...p],i)=>{v3.set(p[0],p[1],p[2]);root.localToWorld(v3);v3.project(cam);return{t,i,x:(v3.x+1)/2*W,y:(1-v3.y)/2*H}}).filter(q=>last!=='luker'&&last!=='dyse'||q.x>0&&q.x<W&&q.y>0&&q.y<H&&(last!=='luker'||/uke|såle|Innløp/.test(q.t))&&(last!=='dyse'||/yse|klaff|Sidevegg|Arm|Stag|hale|finne/.test(q.t)));
  if(W<620){svg.innerHTML='';$('lab').innerHTML=s.map(q=>`<span class="nr" style="left:${q.x}px;top:${q.y}px">${q.i+1}</span>`).join('');const h=s.map(q=>`<span><b>${q.i+1}</b>${q.t}</span>`).join('');if($('key').innerHTML!==h)$('key').innerHTML=h;return}

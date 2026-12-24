@@ -3,7 +3,9 @@ import json, base64, numpy as np, design_mini as d, geometry_mini as g, trimesh
 from cfd_skall_mini import v_hale
 CG, NP = 360., 386.                      # NP fra CFD (4-12 grader); x måles fra opprinnelig nesespiss; ny spiss er på x = 45
 vg, vh = d.KAND["k9"]; d.sett(**vg)
-D = g.lag(False); D["finner"] = trimesh.util.concatenate([v_hale(s, 0, **vh) for s in (1, -1)])
+D = g.lag(False); import vifte_mini
+_v = {k: m.copy().apply_translation((g.VIFTE_X, 0, g.Z_AKSE)) for k, m in vifte_mini.deler().items()}; D["viftehus"] = trimesh.util.concatenate([_v["hus"], _v["halekon"]]); D["rotor"] = trimesh.util.concatenate([_v["rotor"], _v["nesekon"]])
+D["finner"] = trimesh.util.concatenate([v_hale(s, 0, **vh) for s in (1, -1)])
 from slanking import ny, stell, tvc, kropp, hale, fin
 FOLIE = 200.  # hale og finner som printet ramme med folie [g/m2 overflate]; skallet ellers 270
 NAVN = ["Ribber og motorfeste", "Karbonrør og hengsler", "Lim og skruer", "Vifte med motor", "Fartsregulator", "2 servoer til flapsene", "Servo til halen", "Mottaker og gyro", "Kabler", "Slitesåle", "Sugeluker", "Fester til understell"]
@@ -35,7 +37,7 @@ B = []
 for s in (1, -1): B += [g.stang((385, s * 58, -4), (385, s * 74, -66), 1.1), g.stang((385, s * 72, -66), (385, s * 82, -66), 1.1), g.hjul(385, s * 79, -66, 16, 7), g.boks(385, s * 58, -zb(385, 58) - 1, 16, 9, 4)]
 B += [g.stang((205, 0, -8), (212, 0, -45), 1.1), g.stang((212, 0, -45), (212, 7, -50), 1.1), g.stang((212, 7, -50), (212, 7, -66), 1.1), g.stang((212, 7, -66), (212, -4, -66), 1.1), g.hjul(212, 0, -66, 16, 6), g.boks(205, 0, -zb(205, 0) - 1, 14, 10, 4)]
 D["understell"] = cat(B)
-# vippbar flat dyse som tilvalg: rund -> 36 x 14,4 mm, faste sidevegger, to klaffer drevet av halens servo
+# vippbar flat dyse som tilvalg: rund -> 44 x 16,8 mm, faste sidevegger, to klaffer drevet av halens servo
 Z = g.Z_AKSE
 def super_(snitt, n=48):  # loft mellom superellipser (x, halv bredde, halv høyde, eksponent)
     t = np.linspace(0, 2 * np.pi, n, endpoint=False); c, s_ = np.cos(t), np.sin(t); V = []
@@ -44,9 +46,9 @@ def super_(snitt, n=48):  # loft mellom superellipser (x, halv bredde, halv høy
     V += [[snitt[0][0], 0, Z], [snitt[-1][0], 0, Z]]; F += [f for q in range(n) for f in ((k * n, (q + 1) % n, q), (k * n + 1, (k - 1) * n + q, (k - 1) * n + (q + 1) % n))]
     m = trimesh.Trimesh(np.array(V, float), F); m.fix_normals(); return m
 w = np.linspace(0, 1, 7); u = w * w * (3 - 2 * w)
-ytre = super_([(636 + 28 * a, 17.6 + 2.4 * b, 17.6 - 8.8 * b, 2 + 10 * b) for a, b in zip(w, u)]); indre = super_([(635 + 30 * a, 14.3 + 3.7 * b, 14.3 - 7.1 * b, 2 + 10 * b) for a, b in zip(w, u)])
-D["tvc_fast"] = cat([trimesh.boolean.difference([ytre, indre], engine="manifold"), *[g.boks(676, q * 19.2, Z, 26, 1.2, 16) for q in (1, -1)]])
-D["tvc_opp"] = cat([g.boks(677, 0, Z + 7.9, 26, 35.6, 1), g.boks(668, 14, Z + 12.5, 3, 1.6, 9)]); D["tvc_ned"] = cat([g.boks(677, 0, Z - 7.9, 26, 35.6, 1), g.boks(668, 14, Z - 12.5, 3, 1.6, 9)])
+ytre = super_([(636 + 28 * a, 17.6 + 6.4 * b, 17.6 - 7.4 * b, 2 + 10 * b) for a, b in zip(w, u)]); indre = super_([(635 + 30 * a, 16.2 + 5.8 * b, 16.2 - 7.8 * b, 2 + 10 * b) for a, b in zip(w, u)])
+D["tvc_fast"] = cat([trimesh.boolean.difference([ytre, indre], engine="manifold"), *[g.boks(676, q * 23.2, Z, 26, 1.2, 18) for q in (1, -1)]])
+D["tvc_opp"] = cat([g.boks(677, 0, Z + 8.9, 26, 43.6, 1), g.boks(668, 14, Z + 12.5, 3, 1.6, 9)]); D["tvc_ned"] = cat([g.boks(677, 0, Z - 8.9, 26, 43.6, 1), g.boks(668, 14, Z - 12.5, 3, 1.6, 9)])
 D["tvc_horn"] = g.boks(632, 21, Z + 10, 3, 1.6, 16); D["tvc_stag"] = g.stang((632, 21, Z + 16.5), (668, 14, Z + 16.5), .8)
 ut = {"deler": {}, "masse": [[n, round(v, 1)] for n, v, _ in L] + [["Batteri 3S 500 mAh", 47]], "cg": CG, "np": NP, "batteri": round(xb), "total": round(m), "kombo": KOMBO, "hengsel": d.X_TE - d.FLAPERON["chord"], "ving_dm2": round(d.planform()["S"] * 100, 1)}
 for k, me in D.items():

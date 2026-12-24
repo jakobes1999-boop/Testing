@@ -7,7 +7,7 @@ BAK = dict(x1=645., y=40.)                                       # bakkropp
 FLAPERON = dict(y0=56., y1=192., chord=32.)
 HALE = dict(y0=38., y1=150., x_le=585., cr=95., ct=60., sweep=38.)   # helbevegelig haleflate
 FINNE = dict(y=36., x_le=507., cr=105., ct=52., h=80., sweep=42., cant=12., ror=24.)
-DYSE = dict(x0=645., x1=677., r0=18., r1=15.)
+DYSE = dict(x0=645., x1=677., r0=18., r1=16.1)
 def y_kant(x):
     s = np.clip(np.asarray(x, float) / X_CHINE, 0, 1)
     return np.where(np.asarray(x) <= X_CHINE, 2 + (Y_CHINE - 2) * (1 - (1 - s)**1.9)**.9, np.minimum(Y_CHINE + (x - X_CHINE) / T, Y_TIP))

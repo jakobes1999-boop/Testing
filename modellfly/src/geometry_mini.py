@@ -5,7 +5,7 @@ import design_mini as d
 from geometry import naca_half, loft
 UT = Path(__file__).resolve().parent.parent
 H_UP, H_LO, TC, EDGE, Z_AKSE = 27., 23., .07, .6, 1.5
-VIFTE_X, VIFTE_L, VIFTE_R = 375., 24., 17.5
+VIFTE_X, VIFTE_L, VIFTE_R = 375., 24., 18.5  # 35 mm vifte, se vifte_mini.py
 tan = lambda g: np.tan(np.radians(g))
 def body_h(x): return np.interp(x, [0, 15, 40, 80, 120, 170, 260, 495, 555], [.06, .25, .5, .76, .9, .97, 1, 1, .95])
 def halve(x, y):
@@ -56,14 +56,14 @@ def lag(finner=True, kort=0.):
         ym = sd * (f["y0"] + f["y1"]) / 2; b = f["y1"] - f["y0"]; xh = d.X_TE - f["chord"]
         kutt.append(boks(xh + 30, ym, 0, 60, b, 60)); D["flaperon_" + nv] = bo("intersection", hel, boks(xh + 31.2, ym, 0, 60, b - 1.6, 60)); D["hale_" + nv] = hale(sd)
     n = {**d.DYSE, 'x0': d.DYSE['x0'] - kort, 'x1': d.DYSE['x1'] - kort}; innv = []
-    # innløp under nesekanten, 120 % av viftearealet til sammen: to ellipser
-    Av = np.pi / 4 * (30**2 - 13**2); a, b = 13.5, 1.2 * Av / 2 / np.pi / 13.5
-    for sd in (1, -1): innv.append(ror([(238, sd * 27, -21, a, b * 1.15), (256, sd * 27, -15.5, a, b), (292, sd * 23, -8, 12, 9), (332, sd * 14, -1, 10, 12), (VIFTE_X, sd * 6, Z_AKSE, 9, 15)]))
-    kanal = bo("union", *innv, ror([(VIFTE_X - 4, 0, Z_AKSE, 15.5, 15.5), (VIFTE_X + 30, 0, Z_AKSE, 15.5, 15.5), (n["x0"], 0, Z_AKSE, 14.5, 14.5), (n["x1"] + 2, 0, Z_AKSE, 13.2, 13.2)]))
+    # innløp under nesekanten, 95 % av viftearealet til sammen: to ellipser
+    Av = np.pi * (17.7**2 - 7.2**2); a, b = 14.5, .95 * Av / 2 / np.pi / 14.5
+    for sd in (1, -1): innv.append(ror([(238, sd * 27, -21, a, b * 1.15), (256, sd * 27, -15.5, a, b), (292, sd * 23, -8, 13, 9.5), (332, sd * 14, -1, 11.5, 13), (VIFTE_X, sd * 6.5, Z_AKSE, 10.5, 17)]))
+    kanal = bo("union", *innv, ror([(VIFTE_X - 4, 0, Z_AKSE, 17.7, 17.7), (VIFTE_X + 35, 0, Z_AKSE, 17.7, 17.7), (n["x0"], 0, Z_AKSE, 16.4, 16.4), (n["x1"] + 2, 0, Z_AKSE, 15.3, 15.3)]))
     skall = bo("difference", bo("union", hel, bakkropp(kort), *([finne(1), finne(-1)] if finner else [])), *kutt, *innv)
     D["skall"] = skall; D["kanal"] = kanal
-    D["dyse"] = bo("difference", ror([(n["x0"], 0, Z_AKSE, n["r0"], n["r0"]), (n["x1"], 0, Z_AKSE, n["r1"], n["r1"])]), ror([(n["x0"] - 2, 0, Z_AKSE, 14.6, 14.6), (n["x1"] + 2, 0, Z_AKSE, 13.2, 13.2)]))
-    hus = trimesh.creation.annulus(15.2, VIFTE_R, VIFTE_L, sections=48); hus.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (0, 1, 0))); hus.apply_translation((VIFTE_X + VIFTE_L / 2, 0, Z_AKSE)); D["viftehus"] = hus
+    D["dyse"] = bo("difference", ror([(n["x0"], 0, Z_AKSE, n["r0"], n["r0"]), (n["x1"], 0, Z_AKSE, n["r1"], n["r1"])]), ror([(n["x0"] - 2, 0, Z_AKSE, 16.6, 16.6), (n["x1"] + 2, 0, Z_AKSE, 15.3, 15.3)]))
+    hus = trimesh.creation.annulus(17.7, VIFTE_R, VIFTE_L, sections=48); hus.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (0, 1, 0))); hus.apply_translation((VIFTE_X + VIFTE_L / 2, 0, Z_AKSE)); D["viftehus"] = hus
     nav = trimesh.creation.cylinder(6.5, VIFTE_L, sections=32); nav.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (0, 1, 0))); nav.apply_translation((VIFTE_X + VIFTE_L / 2, 0, Z_AKSE)); bl = [nav]
     for k in range(12):
         p = trimesh.creation.box((7, .9, 9)); p.apply_transform(trimesh.transformations.rotation_matrix(np.radians(35), (0, 0, 1))); p.apply_translation((0, 0, 10.4)); p.apply_transform(trimesh.transformations.rotation_matrix(k * np.pi / 6, (1, 0, 0))); p.apply_translation((VIFTE_X + 6, 0, Z_AKSE)); bl.append(p)

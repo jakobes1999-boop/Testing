@@ -19,4 +19,4 @@ Sjekket 24.12.2026. Pris og lager kan endre seg. «Ikke oppgitt» betyr at siden
 
 Sum med ett batteri på 500 mAh: ca. 3 700 kr før frakt, kontakter, strømforsyning og lim.
 
-Viften (rotor og hus) printes selv. Beregnet: ca. 120 g skyvekraft ved 57 W på 3S. Må måles på benk.
+Viften (rotor og hus) printes selv. 35 mm, se `stl/vifte/` og `src/vifte_mini.py`. Beregnet: ca. 135 g skyvekraft ved 57 W på 3S. Mål motoren før print: 14,2 x 12,5 mm er antatt. Må måles på benk.

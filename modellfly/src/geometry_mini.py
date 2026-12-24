@@ -42,7 +42,7 @@ def hjul(x, y, z, r, b):
     m = trimesh.creation.cylinder(r, b, sections=36); m.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0))); m.apply_translation((x, y, z)); return m
 def stang(p, q, r=1.1): return trimesh.creation.cylinder(r, segment=(p, q), sections=10)
 bo = lambda op, *m: getattr(trimesh.boolean, op)(list(m), engine="manifold")
-def lag():
+def lag(finner=True):
     f = d.FLAPERON; D = {}; hel = hoved(); kutt = []
     for sd, nv in ((1, "h"), (-1, "v")):
         ym = sd * (f["y0"] + f["y1"]) / 2; b = f["y1"] - f["y0"]; xh = d.X_TE - f["chord"]
@@ -52,7 +52,7 @@ def lag():
     Av = np.pi / 4 * (30**2 - 13**2); a, b = 13.5, 1.2 * Av / 2 / np.pi / 13.5
     for sd in (1, -1): innv.append(ror([(238, sd * 27, -21, a, b * 1.15), (256, sd * 27, -15.5, a, b), (292, sd * 23, -8, 12, 9), (332, sd * 14, -1, 10, 12), (VIFTE_X, sd * 6, Z_AKSE, 9, 15)]))
     kanal = bo("union", *innv, ror([(VIFTE_X - 4, 0, Z_AKSE, 15.5, 15.5), (VIFTE_X + 30, 0, Z_AKSE, 15.5, 15.5), (n["x0"], 0, Z_AKSE, 14.5, 14.5), (n["x1"] + 2, 0, Z_AKSE, 13.2, 13.2)]))
-    skall = bo("difference", bo("union", hel, bakkropp(), finne(1), finne(-1)), *kutt, *innv)
+    skall = bo("difference", bo("union", hel, bakkropp(), *([finne(1), finne(-1)] if finner else [])), *kutt, *innv)
     D["skall"] = skall; D["kanal"] = kanal
     D["dyse"] = bo("difference", ror([(n["x0"], 0, Z_AKSE, n["r0"], n["r0"]), (n["x1"], 0, Z_AKSE, n["r1"], n["r1"])]), ror([(n["x0"] - 2, 0, Z_AKSE, 14.6, 14.6), (n["x1"] + 2, 0, Z_AKSE, 13.2, 13.2)]))
     hus = trimesh.creation.annulus(15.2, VIFTE_R, VIFTE_L, sections=48); hus.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (0, 1, 0))); hus.apply_translation((VIFTE_X + VIFTE_L / 2, 0, Z_AKSE)); D["viftehus"] = hus
@@ -61,11 +61,11 @@ def lag():
         p = trimesh.creation.box((7, .9, 9)); p.apply_transform(trimesh.transformations.rotation_matrix(np.radians(35), (0, 0, 1))); p.apply_translation((0, 0, 10.4)); p.apply_transform(trimesh.transformations.rotation_matrix(k * np.pi / 6, (1, 0, 0))); p.apply_translation((VIFTE_X + 6, 0, Z_AKSE)); bl.append(p)
     D["rotor"] = trimesh.util.concatenate(bl); return D
 # masse (g) og plassering (x); skallets tyngdepunkt regnes fra overflaten
-def balanse(D, cg):
-    fl = [D[k] for k in ("skall", "flaperon_h", "flaperon_v", "hale_h", "hale_v")]; A = sum(m.area for m in fl); xs = sum(m.area * m.triangles_center.T[0] @ m.area_faces / m.area for m in fl) / A
+def balanse(D, cg, hale=("hale_h", "hale_v")):
+    fl = [D[k] for k in ("skall", "flaperon_h", "flaperon_v", *hale)]; A = sum(m.area for m in fl); xs = sum(m.area * m.triangles_center.T[0] @ m.area_faces / m.area for m in fl) / A
     g = A / 1e6 * .45e-3 * 600 * 1e3
     L = [("Skall i LW-PLA", g, xs), ("Ribber og motorfeste", 22, 375), ("Karbonrør og hengsler", 12, 425), ("Lim og skruer", 10, xs), ("Vifte med motor", 15, VIFTE_X + 12), ("Fartsregulator", 10, 215),
-         ("3 servoer", 14, 389), ("Mottaker og gyro", 10, 202), ("Kabler", 8, 225), ("Understell", 15, 318)]
+         ("3 servoer", 14, 389), ("Mottaker og gyro", 10, 202), ("Kabler", 8, 225), ("Slitesåle under buken", 5, 290)]
     mb = 42; m = sum(a[1] for a in L) + mb; return L, m, (m * cg - sum(a[1] * a[2] for a in L)) / mb, A / 1e6
 def plass(x0, x1, by):  # ledig høyde (under, over) for en boks med bredde by
     x = np.linspace(x0, x1, 20); u, l = halve(x, np.full(20, by / 2.)); return round(float(l.min() - 1), 1), round(float(u.min() - 1), 1)

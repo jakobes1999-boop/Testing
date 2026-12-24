@@ -1,0 +1,107 @@
+{
+"1_nese": [
+"LW-PLA",
+6.47,
+59
+],
+"2_forkropp": [
+"LW-PLA",
+13.48,
+133
+],
+"3_viftekropp": [
+"LW-PLA",
+19.19,
+184
+],
+"4_ringkropp": [
+"LW-PLA",
+7.46,
+73
+],
+"5_vingekropp": [
+"LW-PLA",
+12.6,
+120
+],
+"6_bakkropp": [
+"LW-PLA",
+9.73,
+90
+],
+"finne_h": [
+"LW-PLA",
+2.4,
+33
+],
+"finne_v": [
+"LW-PLA",
+2.4,
+33
+],
+"flaperon_h": [
+"LW-PLA",
+3.66,
+55
+],
+"flaperon_v": [
+"LW-PLA",
+3.67,
+55
+],
+"hale_h": [
+"LW-PLA",
+4.09,
+50
+],
+"hale_v": [
+"LW-PLA",
+4.19,
+51
+],
+"luke": [
+"LW-PLA",
+1.61,
+16
+],
+"p_nesespant": [
+"PETG",
+2.78,
+16
+],
+"p_ringspant": [
+"PETG",
+4.78,
+22
+],
+"sugeluke_h": [
+"LW-PLA",
+0.29,
+9
+],
+"sugeluke_v": [
+"LW-PLA",
+0.29,
+9
+],
+"t_slitesaale_b": [
+"TPU",
+2.03,
+10
+],
+"t_slitesaale_f": [
+"TPU",
+2.03,
+10
+],
+"vinge_h": [
+"LW-PLA",
+11.84,
+131
+],
+"vinge_v": [
+"LW-PLA",
+11.79,
+131
+]
+}

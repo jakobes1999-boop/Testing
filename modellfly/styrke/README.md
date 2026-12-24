@@ -1,0 +1,9 @@
+# Styrke, vekt og passform
+
+- `skallfem.py`: tynt skall i CalculiX (S8). Kontroll: tynt rør, knekklast 672 N mot 674 N i fasit. Knekkformer som bare gjelder noen få noder i T-skjøter filtreres bort (`former`), de er numerisk støy og endrer seg ikke med veggtykkelsen.
+- `vinge.py`: vinge og midtkropp med trykk fra CFD ved 20 grader, skalert til 17 m/s (ca. 8 g).
+- `krasj.py`: neselast gjennom kroppen, haleslag og overslag over energien nesen tar (usikkert +-50 %).
+- `ringspant.py`: ringen som fører vingemomentet rundt luftkanalen.
+- `slice.py`: vekt og tid fra PrusaSlicer. `balanse.py`: tyngdepunkt og batteriplass. `passform.py`: overlapp mellom deler og innmat.
+
+Ikke regnet: utmatting, varme, limskjøter, fasthet mellom lagene, dynamisk krasj. Lineær knekking overvurderer virkelige tynne skall.

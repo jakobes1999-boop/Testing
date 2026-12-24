@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Byggesett til KORP mini</title>
+<meta name="claude:search" content="Interaktiv 3D-modell av alle de 3D-printede delene i et lite modellfly. Du kan ta flyet fra hverandre og se innmaten. Under står vekt og printtid for hver del, beregnet styrke, hva som skjer i en krasj, innstillinger til sliceren og byggerekkefølgen.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#6dbce4,#123c55);--bg:light-dark(#fff,#0d1a22);--ink:light-dark(#14171a,#eef4f7);--dim:light-dark(#4b545b,#a9b8c1);--line:light-dark(#d4dade,#2b3f4b);--red:light-dark(#c8161d,#ff5a57);--bar:light-dark(#14171a,#dfe8ed);--btn:light-dark(#fff,#0d1a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,b.n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,6vw,52px)}h2{font-size:32px;margin-bottom:8px}p{margin:0 0 16px;max-width:64ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.w{max-width:1240px;margin:auto}
+#top{background:var(--sky);padding-top:24px;padding-bottom:24px}
+#head{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:end;justify-content:space-between}#head p{margin:0;font-size:17px}
+#stage{position:relative;height:clamp(360px,58vh,600px);margin:8px 0}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-3px}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lab span{position:absolute;font-weight:600;font-size:14px;line-height:1.2;pointer-events:none;white-space:nowrap}
+#lab.chip span:not(.nr){background:var(--bg);padding:2px 7px;border-radius:3px}
+#lab .nr,#key b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600}
+#lab .nr{transform:translate(-50%,-50%)}#key{display:none;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-bottom:12px}#key span{display:flex;gap:6px;align-items:center}
+#msg{position:absolute;inset:0;display:grid;place-items:center;font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 28px}.ctl div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ctl i{font-style:normal;font-weight:600;flex-basis:100%}
+button{font:600 15px Barlow,system-ui,sans-serif;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--btn);color:var(--ink);border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-visible,canvas:focus-visible{outline:3px solid var(--red)}
+#say{margin:14px 0 0;min-height:48px;font-size:17px;max-width:75ch}
+#bal{position:relative;height:178px;margin-top:12px}#bal .r{position:absolute;left:0;right:0;top:88px;height:14px;background:var(--line);border-radius:7px 3px 3px 7px}
+#bal .p{position:absolute;top:82px;height:26px;background:var(--bar);border-radius:3px}#bal .m{position:absolute;top:70px;width:4px;height:50px;margin-left:-2px;background:var(--red)}
+#bal span{position:absolute;font-size:14px;line-height:1.25}#bal .o{bottom:calc(100% - 64px)}#bal .u{top:126px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:40px 56px}
+.b{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4em;gap:10px;align-items:center;margin:7px 0;font-size:15px}.b u{display:block;height:16px;background:var(--bar);border-radius:0 3px 3px 0;text-decoration:none}.b.x u{background:var(--red)}.b em{font-style:normal;font-weight:600;text-align:right}
+#road{background:var(--sky)}#road .g{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}#road b.n{font-size:26px;display:block;margin-bottom:6px}
+.s{color:var(--dim);font-size:14px;margin-top:12px}
+#top.mork{--sky:#0f1f2a;--ink:#eef4f7;--bg:#0d1a22;--btn:#0d1a22;color:var(--ink)}#skala{display:flex;gap:12px;align-items:center;margin-top:14px;font-size:14px;line-height:1.25}#skala[hidden]{display:none}#skala u{height:14px;flex:0 1 320px;border-radius:2px;background:linear-gradient(90deg,#1f6fd6,#6fb6f0,#f4f4f0,#ff9a4d,#e02020)}
+@media(max-width:640px){#key{display:flex}#stage{height:330px}.b{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.6em}}
+#stage{height:clamp(360px,58vh,620px)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}td.h,th.h{text-align:right;white-space:nowrap}td:last-child,th:last-child{padding-right:0}ol{padding-left:1.3em;margin:0}li{margin-bottom:10px;max-width:62ch}
+</style></head><body>
+<section class="band" id="top"><div class="w">
+<div id="head"><h1>Byggesett til KORP mini</h1><p><span id="ant"></span> printede deler, ca. <span id="tid"></span> timer, flyet veier ca. <span id="tot"></span> g</p></div>
+<div id="stage"><div id="msg">Laster 3D-modellen …</div><svg aria-hidden="true"></svg><div id="lab" class="chip"></div></div>
+<div id="key"></div>
+<div class="ctl"><div id="c1"><i>Vis</i></div><div id="c2"><i>Skall</i></div><div id="c3"><i>Se fra</i></div></div>
+<p id="say" aria-live="polite"></p>
+</div></section>
+<section class="band"><div class="w g">
+<div><h2>Nesen er støtsonen</h2><p>Nesen skal knuses først, så den beskytter resten. En ny nese er 6 g plast og en times print. Den limes ikke, men festes med tape.</p>
+<table><tr><th>Rett i bakken i</th><th>Dette skjer</th></tr>
+<tr><td>3 m/s</td><td>Nesen bulkes ca. 2 cm.</td></tr><tr><td>6 m/s, landingsfart</td><td>Nesen knuses ca. 5 cm. Kroppen holder.</td></tr><tr><td>9 m/s</td><td>Hele nesen er brukt opp. Kroppen er på vei mot grensen.</td></tr><tr><td>Over 9 m/s</td><td>Kroppen ryker, trolig i en limskjøt.</td></tr><tr><td>17 m/s, toppfart</td><td>Regn med totalvrak. Energien er over tre ganger det nesen tar.</td></tr></table>
+<p class="s">Nesens opptak er et overslag på 10 J som kan bomme med 50 %. Slipp en printet nese med lodd i for å kontrollere det.</p></div>
+<div><h2>Alle deler har margin på papiret</h2><p>Tallene viser hvor mange ganger lasten kan øke før delen svikter. 1 er grensen. Vingen er regnet i en brå sving på 8 g i toppfart.</p><div id="mar"></div>
+<p class="s">Regnet med strekkfasthet 10 MPa for skummende LW-PLA, 50 MPa for PETG og 600 MPa for karbonrør. I virkeligheten er marginen mindre, kanskje halvparten: plasten er svakere mellom lagene, og tynne skall bulker tidligere enn beregnet.</p></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="w g">
+<div><h2>Alle delene passer på 18 × 18 cm</h2><p>Vekt og tid kommer fra et sliceprogram med 0,4 mm dyse på printeren.</p><div style="overflow-x:auto"><table id="dt"></table></div></div>
+<div><h2>Innstillinger</h2>
+<table><tr><th>Del</th><th>Vegg</th><th class="h">Fyll</th></tr><tr><td>Nese</td><td>1 vegg, 0,45 mm</td><td class="h">5 % gyroid</td></tr><tr><td>Kropp</td><td>1 vegg, 0,45 mm</td><td class="h">2 % gyroid</td></tr><tr><td>Vinger, hale, finner</td><td>1 vegg, 0,40 mm</td><td class="h">2 % gyroid</td></tr><tr><td>Spant i PETG</td><td>3 vegger</td><td class="h">100 %</td></tr><tr><td>Slitesåle i TPU</td><td>3 vegger</td><td class="h">100 %</td></tr></table>
+<p style="margin-top:16px"><strong>Bruk LW-PLA som skummer i dysen</strong>, for eksempel colorFabb: ca. 250 °C og 45 % flyt. Polymakers LW-PLA er forhåndsskummet og veier 0,9 g/cm³. Da ville flyet blitt over 70 g tyngre.</p>
+<p>LW-PLA mykner ved 55–60 °C. La aldri flyet ligge i en varm bil.</p></div>
+</div></section>
+<section class="band" id="road"><div class="w"><h2 style="margin-bottom:16px">Byggerekkefølge</h2><ol>
+<li><strong>Test viften på benk først.</strong> Gir den under 110 g, må den justeres før resten printes.</li>
+<li><strong>Print en prøvebit av vingen</strong>, 2 cm høy, og vei den. Juster flyten til vekten stemmer med tabellen.</li>
+<li><strong>Print nesen to ganger.</strong> Ofre den ene i en slipptest.</li>
+<li><strong>Lim ringen i PETG inn i kroppen</strong>, og stikk karbonrørene inn i den fra hver side. Ringen fører kreftene fra vingene rundt luftkanalen.</li>
+<li><strong>Lim kroppen.</strong> Ikke lim skjøten bak viften. Bruk fibertape der, så du får tak i viften igjen.</li>
+<li><strong>Tre vingene på rørene</strong> og fest dem med tape. Da kan de løsne i et tippslag i stedet for å brekke.</li>
+<li><strong>Fest batteriet med borrelås</strong>, og legg en skumkloss foran det. I et nesestøt trekker det med 35–42 N.</li>
+<li><strong>Balanser flyet</strong> <span id="cg"></span> mm bak nesespissen før første glid.</li></ol></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),T=window.THREE,kom=(v,n=1)=>v.toFixed(n).replace('.',',');
+const mar=[['Vinge, bulking',6.0],['Vinge, strekk',4.3],['Karbonrør i vingen',3.4],['Bakkropp, haleslag',4.2],['Kropp, neselast 236 N',2.7],['Ring rundt kanalen',2.2]];
+$('mar').innerHTML=mar.map(([n,v])=>`<div class="b"><span>${n}</span><u style="width:${v/6*100}%"></u><em>${kom(v)} ×</em></div>`).join('');
+const NV={'1_nese':'Nese','2_forkropp':'Forkropp','3_viftekropp':'Viftekropp','4_ringkropp':'Ringkropp','5_vingekropp':'Vingekropp','6_bakkropp':'Bakkropp med dyse',vinge:'Vinge',flaperon:'Flaperon',hale:'Hale',finne:'Finne',luke:'Batteriluke',sugeluke:'Sugeluke',p_nesespant:'Nesespant',p_ringspant:'Ring rundt kanalen',t_slitesaale:'Slitesåle'};
+const say={samlet:'Flyet ferdig montert.',spreng:'Kroppen er delt i seks biter langs flyet. Røde deler er i PETG og TPU og tåler mest. Den gule nesen er støtsone.'},sk={tett:'',glass:' Gjennom skallet ser du batteri (gult), regulator (grønn), gyro (lilla), servoer (blå), vifte og karbonrør.'};
+const st={vis:'spreng',skall:'tett',fra:'skra'},views={skra:[-2.35,.5],oven:[-Math.PI/2,1.4],side:[-Math.PI/2,.1],bak:[-.6,.45]};
+const upd=()=>{document.querySelectorAll('.ctl button').forEach(b=>{const[k,v]=b.id.split('-');b.setAttribute('aria-pressed',st[k]===v)});$('say').textContent=say[st.vis]+sk[st.skall]};
+const grp=(id,key,o)=>{for(const[k,t]of o){const b=document.createElement('button');b.textContent=t;b.id=key+'-'+k;b.onclick=()=>{st[key]=k;upd()};$(id).append(b)}};
+grp('c1','vis',[['samlet','Samlet'],['spreng','Fra hverandre']]);grp('c2','skall',[['tett','Tett'],['glass','Gjennomsiktig']]);grp('c3','fra',[['skra','Skrått'],['oven','Oven'],['side','Siden'],['bak','Bak']]);upd();
+fetch('deler.json').then(r=>r.json()).then(M=>{
+const V={};let sum=0,tid=0;for(const[k,[mt,g,t]]of Object.entries(M.vekt)){const b=NV[k]?k:k.replace(/_(h|v|f|b)$/,'');const q=V[b]??=[0,mt,g,t];q[0]++;sum+=g;tid+=t}
+$('dt').innerHTML='<tr><th>Del</th><th>Materiale</th><th class="h">Vekt</th><th class="h">Tid</th></tr>'+Object.entries(V).map(([b,[n,mt,g,t]])=>`<tr><td>${NV[b]}${n>1?`, ${n} stk.`:''}</td><td>${mt}</td><td class="h">${n>1?n+' × ':''}${kom(g)} g</td><td class="h">${n>1?n+' × ':''}${Math.floor(t/60)} t ${String(t%60).padStart(2,'0')} min</td></tr>`).join('')+`<tr><th>Sum</th><th></th><th class="h">${kom(sum)} g</th><th class="h">${Math.round(tid/60)} t</th></tr>`;
+$('ant').textContent=Object.keys(M.deler).length;$('tid').textContent=Math.round(tid/60);$('tot').textContent=M.total;$('cg').textContent=M.cg;if(!T)throw 0;
+const stage=$('stage'),R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(R.domElement);
+const cv=R.domElement;cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label','3D-modell av delene. Dra eller bruk piltastene for å snu.');
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(28,1,10,9000);cam.up.set(0,0,1);
+sc.add(new T.HemisphereLight(0xf0f7ff,0x9fb0bb,.9));const sun=new T.DirectionalLight(0xffffff,.75);sun.position.set(-500,-600,900);sc.add(sun);const rim=new T.DirectionalLight(0xbfe4ff,.35);rim.position.set(700,600,200);sc.add(rim);
+const dec=(s,C)=>new C(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+function geo([vs,fs],px=0,pz=0,py=0){const v=dec(vs,Int16Array),f=dec(fs,Uint16Array),n=f.length,P=new Float32Array(n*3),N=new Float32Array(n*3),F=[],at={};
+ for(let i=0;i<n;i++){const k=f[i]*3;P[i*3]=v[k]/40-px;P[i*3+1]=v[k+1]/40-py;P[i*3+2]=v[k+2]/40-pz}
+ const a=new T.Vector3,b=new T.Vector3,c=new T.Vector3;
+ for(let t=0;t<n/3;t++){a.fromArray(P,t*9);b.fromArray(P,t*9+3);c.fromArray(P,t*9+6);b.sub(a);c.sub(a);const m=b.clone().cross(c);F.push([m,m.clone().normalize()]);for(let j=0;j<3;j++)(at[f[t*3+j]]??=[]).push(t)}
+ for(let i=0;i<n;i++){const m=F[(i/3)|0][1],s=new T.Vector3;for(const t of at[f[i]])if(F[t][1].dot(m)>.8)s.add(F[t][0]);s.normalize().toArray(N,i*3)}
+ const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));return g}
+
+const root=new T.Group;root.position.set(-370,0,0);sc.add(root);const A={},skin=[];
+const farge=k=>k[0]==='1'?0xf0b429:/^[pt]_/.test(k)?0xd21f2b:/^(vinge|hale|finne)/.test(k)?0x4a545c:/^(flap|suge|luke)/.test(k)?0x8b98a3:'246'.includes(k[0])?0x2f363c:0x5b6670,ic={batteri:0xf0b429,regulator:0x2fa36b,gyro:0x7b5cd6,servoer:0x2f6fd0,roer_h:0x111111,roer_v:0x111111,vifte:0xe4e9ec,rotor:0xd21f2b};
+const s=k=>/_h$/.test(k)?1:-1,off=k=>k[0]==='1'?[-150,0,0]:k==='p_nesespant'?[-108,0,0]:k[0]==='2'?[-70,0,0]:k[0]==='3'?[-25,0,0]:k==='p_ringspant'?[62,0,0]:k[0]==='4'?[22,0,0]:k[0]==='5'?[98,0,0]:k[0]==='6'?[145,0,0]:/^vinge/.test(k)?[10,s(k)*95,0]:/^flap/.test(k)?[62,s(k)*105,0]:/^hale/.test(k)?[165,s(k)*70,0]:/^finne/.test(k)?[150,s(k)*40,75]:k==='luke'?[-70,0,75]:/^suge/.test(k)?[-25,0,-60]:/^t_/.test(k)?[-45,0,-85]:k==='batteri'?[-70,0,38]:/^(reg|gyro)/.test(k)?[-70,0,0]:k==='servoer'?[22,0,55]:/^roer/.test(k)?[62,s(k)*45,0]:[0,0,85];
+for(const[k,d]of Object.entries(M.deler)){const m=new T.Mesh(geo(d),new T.MeshStandardMaterial({color:farge(k),roughness:.6,metalness:.08,side:2}));root.add(m);A[k]=m;if(!/^[pt]_/.test(k))skin.push(m)}
+for(const[k,d]of Object.entries(M.innmat)){const m=new T.Mesh(geo(d),new T.MeshStandardMaterial({color:ic[k],roughness:.5,metalness:.1}));root.add(m);A[k]=m}
+const lab=[['1_nese','Nese, støtsone',90,0,14],['2_forkropp','Forkropp',165,-22,14],['luke','Batteriluke',240,0,26],['3_viftekropp','Viftekropp',345,-40,12],['4_ringkropp','Ringkropp',430,-28,17],['p_ringspant','Ring i PETG',452,0,23],['5_vingekropp','Vingekropp',510,-20,22],['6_bakkropp','Bakkropp',610,-10,20],['vinge_v','Vinge',440,-150,6],['flaperon_v','Flaperon',530,-150,2],['finne_h','Finne',600,68,50],['hale_v','Hale',650,-110,3],['t_slitesaale_f','Slitesåle i TPU',230,0,-28],['rotor','Vifte',380,0,14]];
+let az=-2.35,el=.5,taz=az,tel=el,last='',e=1,o=0,t0=performance.now(),W=0,H=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+new ResizeObserver(()=>{W=stage.clientWidth;H=stage.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()}).observe(stage);
+let drag=null;cv.onpointerdown=v=>{drag=[v.clientX,v.clientY];cv.setPointerCapture(v.pointerId)};cv.onpointermove=v=>{if(!drag)return;taz-=(v.clientX-drag[0])*.008;tel=Math.max(-1.4,Math.min(1.5,tel+(v.clientY-drag[1])*.006));az=taz;el=tel;drag=[v.clientX,v.clientY]};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.onkeydown=v=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[v.key];if(k){v.preventDefault();taz+=k[0];tel=Math.max(-1.4,Math.min(1.5,tel+k[1]))}};
+const svg=stage.querySelector('svg'),v3=new T.Vector3;
+function labels(){if(st.vis!=='spreng'){svg.innerHTML=$('lab').innerHTML=$('key').innerHTML='';return}const q=lab.map(([k,t,...p],i)=>{v3.set(p[0],p[1],p[2]).add(A[k].position);root.localToWorld(v3);v3.project(cam);return{t,i,x:(v3.x+1)/2*W,y:(1-v3.y)/2*H}});
+ if(W<760){svg.innerHTML='';$('lab').innerHTML=q.map(a=>`<span class="nr" style="left:${a.x}px;top:${a.y}px">${a.i+1}</span>`).join('');const h=q.map(a=>`<span><b>${a.i+1}</b>${a.t}</span>`).join('');if($('key').innerHTML!==h)$('key').innerHTML=h;return}
+ $('key').innerHTML='';const S=[...q].sort((a,b)=>a.y-b.y),U=S.slice(0,7).sort((a,b)=>a.x-b.x),N=S.slice(7).sort((a,b)=>a.x-b.x);let l='',h='';for(const[g,Y,d]of[[U,16,12],[N,H-16,-12]])g.forEach((a,i)=>{const X=(i+.5)*W/g.length;l+=`<path d="M${X} ${Y+d}L${a.x} ${a.y}" stroke="var(--ink)" stroke-width="1.2" fill="none"/><circle cx="${a.x}" cy="${a.y}" r="3.5" fill="var(--red)" stroke="#fff"/>`;h+=`<span style="left:${X}px;top:${Y}px;transform:translate(-50%,-50%)">${a.t}</span>`});svg.innerHTML=l;$('lab').innerHTML=h}
+function frame(t){requestAnimationFrame(frame);if(!W||document.hidden)return;const dt=Math.min(.05,(t-t0)/1e3);t0=t;const f=still?1:1-Math.exp(-dt*5);if(st.fra!==last){last=st.fra;[taz,tel]=views[st.fra]}az+=(taz-az)*f;el+=(tel-el)*f;e+=((st.vis==='spreng'?1:0)-e)*f;o+=((st.skall==='glass'?1:0)-o)*f;
+ for(const k in A){const p=off(k);A[k].position.set(p[0]*e,p[1]*e,p[2]*e)}
+ for(const m of skin){m.material.transparent=o>.02;m.material.opacity=1-.8*o;m.material.depthWrite=o<.5}
+ const inn=e>.05||o>.05;for(const k in ic)A[k].visible=inn;
+ const w=(470+190*e)/(2*Math.tan(14*Math.PI/180)),r=Math.max(w*(.8+.2*e),(720+120*e)/(2*Math.tan(14*Math.PI/180)*cam.aspect));cam.position.set(Math.cos(az)*Math.cos(el)*r,Math.sin(az)*Math.cos(el)*r,Math.sin(el)*r);cam.lookAt(10*e,0,0);cam.updateMatrixWorld();R.render(sc,cam);labels()}
+$('msg').remove();requestAnimationFrame(frame)}).catch(()=>{const m=$('msg');if(m)m.textContent='3D-modellen kunne ikke vises i denne nettleseren.'});
+}</script></body></html>

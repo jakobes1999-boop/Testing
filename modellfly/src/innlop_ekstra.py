@@ -23,3 +23,7 @@ if __name__ == "__main__":
         print("luker foran,", navn, {ai: [round(f.vifte(P, v, .9, A, K=.15 + KL / ai**2)) for v in (0, 4, 8)] for ai in (.8, 1., 1.3, 1.6)})
     for n, mu in (("asfalt", .05), ("kort gress", .25)):
         T = lambda r: (lambda v, t=np.array([ejektor(x, r) for x in range(0, 10)]): np.interp(v, range(0, 10), t)); print("start", n, {r: start(T(r), mu=mu) for r in (0, .3, .6)}, "luker", start(lambda v, t=[f.vifte(P, x, .9, A, K=.15 + .15 / 1.6**2) for x in range(10)]: np.interp(v, range(10), t), mu=mu))
+    # ny utgave (k9): letter ved ca. 14 grader, CL fra CFD med trimmet hale; 236 g
+    for n, mu in (("asfalt", .05), ("kort gress", .25)):
+        for lu, KL in (("uten luker", .30), ("med luker", .15 + .15 / 1.6**2)):
+            t = [f.vifte(P, x, .9, A, K=KL) for x in range(12)]; print("ny", n, lu, {fl: start(lambda v: np.interp(v, range(12), t), CLmax=cl * 1.15**2, mu=mu, m=.236, CD=cd, CL=c0) for fl, cl, cd, c0 in (("uten flaps", .67, .09, .25), ("flaps 10", .725, .10, .33))})

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KORP mini i 3D</title>
-<meta name="claude:search" content="Interaktiv 3D-modell av et lite 3D-printet modellfly med innvendig vifte, inspirert av Blackbird og deltavinger. Du kan snu flyet, se gjennom skallet og bevege kontrollflatene, bytte mellom V-hale og vanlig hale og se starttrallen. Under vises balanse, vekt, skyvekraft, startlengde og veien videre. Svart fly på himmelblå bunn.">
+<meta name="claude:search" content="Interaktiv 3D-modell av et lite 3D-printet modellfly med innvendig vifte, inspirert av Blackbird og deltavinger. Du kan snu flyet, se gjennom skallet og bevege kontrollflatene, se sugelukene åpne seg og starttrallen falle av. Under vises CFD-resultater, balanse, vekt, skyvekraft, startlengde og veien videre. Svart fly på himmelblå bunn.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#6dbce4,#123c55);--bg:light-dark(#fff,#0d1a22);--ink:light-dark(#14171a,#eef4f7);--dim:light-dark(#4b545b,#a9b8c1);--line:light-dark(#d4dade,#2b3f4b);--red:light-dark(#c8161d,#ff5a57);--bar:light-dark(#14171a,#dfe8ed);--btn:light-dark(#fff,#0d1a22)}
@@ -34,10 +34,10 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-vis
 @media(max-width:640px){#key{display:flex}#stage{height:330px}.b{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.6em}}
 </style></head><body>
 <section class="band" id="top"><div class="w">
-<div id="head"><h1>KORP mini</h1><p>40 cm spenn, 73 cm langt, <span id="hv">230</span> g, innvendig 30 mm vifte</p></div>
+<div id="head"><h1>KORP mini</h1><p>44 cm spenn, 73 cm langt, ca. <span id="hv">236</span> g, innvendig 30 mm vifte</p></div>
 <div id="stage"><div id="msg">Laster 3D-modellen …</div><svg aria-hidden="true"></svg><div id="lab"></div></div>
 <div id="key"></div>
-<div class="ctl"><div id="c1"><i>Vis</i></div><div id="c2"><i>Kontrollflater</i></div><div id="c4"><i>Hale</i></div><div id="c5"><i>Starttralle</i></div><div id="c3"><i>Se fra</i></div></div>
+<div class="ctl"><div id="c1"><i>Vis</i></div><div id="c2"><i>Kontrollflater</i></div><div id="c5"><i>Starttralle</i></div><div id="c3"><i>Se fra</i></div></div>
 <p id="say" aria-live="polite"></p>
 </div></section>
 
@@ -65,14 +65,14 @@ const row=(a,max)=>a.map(([n,v,u,x])=>`<div class="b${x?' x':''}"><span>${n}</sp
 $('thr').innerHTML=row([['Skarp kant',144,'g'],['Skarp, 50 % større',168,'g'],['Avrundet kant',184,'g'],['Avrundet, 20 % større',188,'g',1]],188);
 $('to').innerHTML=row([['Asfalt, uten',7,'m'],['Asfalt, med flaps',5.6,'m',1],['Kort gress, uten',11.1,'m'],['Kort gress, med flaps',8.4,'m',1]],11.1);
 const say={rett:'Alle flater i nøytral.',opp:'Halens bakkant går opp. Halen presses ned, og nesen løfter seg.',rull:'Høyre flaperon går opp og venstre ned. Flyet ruller mot høyre.',land:'Begge flaperonene går ned og gir mer løft. Halen går litt opp for å holde nesen.'};
-const st={vis:'ute',man:'rett',fra:'skrå',hale:'v',tralle:'med'};let need=()=>{};
+const st={vis:'ute',man:'rett',fra:'skrå',tralle:'med'};let need=()=>{};
 const grp=(id,key,o)=>{for(const[k,t]of o){const b=document.createElement('button');b.textContent=t;b.id=key+'-'+k;b.onclick=()=>{st[key]=k;upd()};$(id).append(b)}};
-grp('c1','vis',[['ute','Utsiden'],['inni','Innsiden']]);grp('c2','man',[['rett','Rett fram'],['opp','Nesen opp'],['rull','Rull høyre'],['land','Start og landing']]);grp('c4','hale',[['v','V-hale'],['x','Hale og finner']]);grp('c5','tralle',[['med','På trallen'],['fly','I lufta']]);grp('c3','fra',[['skrå','Skrått'],['topp','Oven'],['side','Siden'],['bak','Bak'],['under','Under']]);
-function upd(){document.querySelectorAll('.ctl button').forEach(b=>{const[k,v]=b.id.split('-');b.setAttribute('aria-pressed',st[k]===v)});$('say').textContent=(st.vis==='inni'?'Hvite prikker viser luften: inn under nesekanten, gjennom viften og ut bak. ':'')+say[st.man]+(st.hale==='v'?' V-halen er to flater på 45° som gjør jobben til både hale og finner.':' De to finnene holder nesen rett fram.');stat();need()}let stat=()=>{};upd();
+grp('c1','vis',[['ute','Utsiden'],['inni','Innsiden']]);grp('c2','man',[['rett','Rett fram'],['opp','Nesen opp'],['rull','Rull høyre'],['land','Start og landing']]);grp('c5','tralle',[['med','På trallen'],['fly','I lufta']]);grp('c3','fra',[['skrå','Skrått'],['topp','Oven'],['side','Siden'],['bak','Bak'],['under','Under']]);
+function upd(){document.querySelectorAll('.ctl button').forEach(b=>{const[k,v]=b.id.split('-');b.setAttribute('aria-pressed',st[k]===v)});$('say').textContent=(st.vis==='inni'?'Hvite prikker viser luften: inn under nesekanten, gjennom viften og ut bak. ':'')+say[st.man]+(st.tralle==='med'?' Sugelukene foran viften står åpne i lav fart.':' Sugelukene er lukket, og trallen står igjen på bakken.');stat();need()}let stat=()=>{};upd();
 fetch('model.json').then(r=>r.json()).then(M=>{
-M.masse.sort((a,b)=>b[1]-a[1]);stat=()=>{const V=st.hale==='v',tot=V?M.v.total:M.total,bx=V?M.v.batteri:M.batteri;$('hv').textContent='ca. '+tot;$('mg').textContent=250-tot;$('mass').innerHTML=row(M.masse.map(([n,v])=>[n,n.startsWith('Skall')&&V?M.v.skall:Math.round(v),'g']),88);
-$('bal').innerHTML=`<div class="r"></div><div class="p" style="left:${pc(bx-29)};width:${pc(58)}"></div><div class="p" style="left:${pc(375)};width:${pc(24)}"></div><div class="m" style="left:${pc(M.cg)}"></div><div class="m" style="left:${pc(M.np)};background:var(--ink)"></div>
-<span class="u" style="left:${pc(bx-29)}"><strong>Batteri</strong><br>${bx} mm</span><span class="o" style="right:${100-M.cg/L*100}%;text-align:right"><strong>Tyngdepunkt</strong><br>${M.cg} mm</span><span class="u" style="left:${pc(M.cg-6)}"><strong>Nøytralpunkt</strong><br>${M.np} mm (beregnet uten kropp)</span><span class="o" style="left:${pc(392)}"><strong>Vifte</strong><br>375–399 mm</span>`};stat();
+M.masse.sort((a,b)=>b[1]-a[1]);stat=()=>{const tot=M.total,bx=M.batteri;$('hv').textContent=tot;$('mg').textContent=250-tot;$('mass').innerHTML=row(M.masse.map(([n,v])=>[n,Math.round(v),'g']),94);
+$('bal').innerHTML=`<div class="r"></div><div class="p" style="left:${pc(bx-27)};width:${pc(54)}"></div><div class="p" style="left:${pc(375)};width:${pc(24)}"></div><div class="m" style="left:${pc(M.cg)}"></div><div class="m" style="left:${pc(M.np)};background:var(--ink)"></div>
+<span class="u" style="left:${pc(bx-27)}"><strong>Batteri</strong><br>${bx} mm</span><span class="o" style="right:${100-M.cg/L*100}%;text-align:right"><strong>Tyngdepunkt</strong><br>${M.cg} mm</span><span class="u" style="left:${pc(M.cg-6)}"><strong>Nøytralpunkt</strong><br>${M.np} mm (fra CFD)</span><span class="o" style="left:${pc(392)}"><strong>Vifte</strong><br>375–399 mm</span>`};stat();
 if(!T)throw 0;
 const stage=$('stage'),R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(R.domElement);
 const cv=R.domElement;cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label','3D-modell av flyet. Dra eller bruk piltastene for å snu.');
@@ -87,26 +87,26 @@ function geo([vs,fs],px=0,pz=0,py=0){const v=dec(vs,Int16Array),f=dec(fs,Uint16A
  const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));return g}
 const root=new T.Group;root.position.set(-355,0,-10);sc.add(root);
 const mat=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.55,metalness:.15,...o}),skin=mat(0x23272b),A={};
-const col={kanal:0x4fb3ea,viftehus:0xd9dee2,rotor:0xc8161d,batteri:0xf0b429,regulator:0x2fa36b,gyro:0x7b5cd6,servoer:0x2f6fd0,karbon:0x111111,saale:0xc8161d,tralle:0xf0b429,finner:0,dyse:0x8f979d};
-const piv={flaperon_h:[523,0],flaperon_v:[523,0],hale_h:[632,1.5],hale_v:[632,1.5],vhale_h:[617,10,30],vhale_v:[617,10,-30],rotor:[0,1.5]};
-for(const[k,d]of Object.entries(M.deler)){const p=piv[k]||[0,0],mt=k==='skall'||k==='finner'?skin:k in piv&&k!=='rotor'?mat(0x3b4147):mat(col[k]);if(k==='kanal'){mt.transparent=true;mt.opacity=.28;mt.depthWrite=false}const m=new T.Mesh(geo(d,...p),mt);m.position.set(p[0],p[2]||0,p[1]);root.add(m);A[k]=m}
+const col={kanal:0x4fb3ea,viftehus:0xd9dee2,rotor:0xc8161d,batteri:0xf0b429,regulator:0x2fa36b,gyro:0x7b5cd6,servoer:0x2f6fd0,karbon:0x111111,saale:0xc8161d,tralle:0xf0b429,finner:0,luke_h:0x4fb3ea,luke_v:0x4fb3ea,dyse:0x8f979d};
+const piv={flaperon_h:[M.hengsel,0],flaperon_v:[M.hengsel,0],luke_h:[338,-22],luke_v:[338,-22],hale_h:[632,1.5],hale_v:[632,1.5],rotor:[0,1.5]};
+for(const[k,d]of Object.entries(M.deler)){const p=piv[k]||[0,0],mt=k==='skall'||k==='finner'?skin:k in piv&&!/rotor|luke/.test(k)?mat(0x3b4147):mat(col[k]);if(k==='kanal'){mt.transparent=true;mt.opacity=.28;mt.depthWrite=false}const m=new T.Mesh(geo(d,...p),mt);m.position.set(p[0],p[2]||0,p[1]);root.add(m);A[k]=m}
 const path=s=>new T.CatmullRomCurve3([[150,s*36,-46],[225,s*28,-27],[256,s*27,-15],[292,s*23,-8],[332,s*14,-1],[375,s*7,1.5],[480,s*5,1.5],[645,s*4,1.5],[800,s*5,1.5]].map(p=>new T.Vector3(...p))),cu=[path(1),path(-1)],np=90,pg=new T.BufferGeometry;pg.setAttribute('position',new T.BufferAttribute(new Float32Array(np*3),3));
 const air=new T.Points(pg,new T.PointsMaterial({color:0xffffff,size:9,transparent:true,opacity:.95,depthTest:false}));air.frustumCulled=false;air.renderOrder=5;root.add(air);
 const views={skrå:[-2.25,.5],topp:[-Math.PI/2,1.5],side:[-Math.PI/2,.04],bak:[-.45,.42],under:[-2.1,-.75]};let az=-2.25,el=.5,taz=az,tel=el,last='skrå',ang={h:0,v:0,t:0},tp=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W=0,H=0;const ro=new ResizeObserver(()=>{W=stage.clientWidth;H=stage.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()});ro.observe(stage);
 let drag=null;cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;taz-=(e.clientX-drag[0])*.008;tel=Math.max(-1.2,Math.min(1.5,tel+(e.clientY-drag[1])*.006));az=taz;el=tel;drag=[e.clientX,e.clientY]};cv.onpointerup=cv.onpointercancel=()=>drag=null;
 cv.onkeydown=e=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(k){e.preventDefault();taz+=k[0];tel=Math.max(-1.2,Math.min(1.5,tel+k[1]))}};
-need=()=>{if(st.fra!==last){last=st.fra}[taz,tel]=views[last]};document.querySelectorAll('#c1 button,#c2 button,#c4 button,#c5 button').forEach(b=>{const f=b.onclick;b.onclick=()=>{const k=[taz,tel];f();[taz,tel]=k}});
-const lab={ute:[['Innløp under kanten',250,30,-20],['Finne',600,20,70,'x'],['Flaperon',540,150,2],['Haleflate',655,-110,2,'x'],['V-hale, 45°',650,75,55,'v'],['Slitesåle',300,0,-29],['Starttralle',235,-80,-49,'t'],['Dyse',677,0,2],['Chine, skarp nesekant',150,-38,0]],inni:[['Batteri',155,0,11],['Mottaker og gyro',206,0,14],['Fartsregulator',228,0,-9],['Luftkanal',300,-24,-8],['Vifte med motor',387,0,18],['Servo',440,-47,4],['Servo til halen',290,0,9],['Karbonrør',452,140,0]]};
+need=()=>{if(st.fra!==last){last=st.fra}[taz,tel]=views[last]};document.querySelectorAll('#c1 button,#c2 button,#c5 button').forEach(b=>{const f=b.onclick;b.onclick=()=>{const k=[taz,tel];f();[taz,tel]=k}});
+const lab={ute:[['Innløp under kanten',250,30,-20],['Skrå finne, 60°',610,62,60],['Sugeluke',352,-14,-24],['Flaperon',540,150,2],['Lav hale',655,-110,2],['Slitesåle',300,0,-29],['Starttralle',235,-80,-49,'t'],['Dyse',677,0,2],['Chine, skarp nesekant',150,-38,0]],inni:[['Batteri',176,0,10],['Mottaker og gyro',222,0,14],['Fartsregulator',226,0,-9],['Luftkanal',300,-24,-8],['Vifte med motor',387,0,18],['Servo',440,-47,4],['Servo til halen',290,0,9],['Karbonrør',452,140,0]]};
 const svg=stage.querySelector('svg'),v3=new T.Vector3;
-function labels(){const s=lab[st.vis].filter(a=>!a[4]||a[4]===st.hale||a[4]==='t'&&st.tralle==='med').map(([t,...p],i)=>{v3.set(p[0],p[1],p[2]);root.localToWorld(v3);v3.project(cam);return{t,i,x:(v3.x+1)/2*W,y:(1-v3.y)/2*H}});
+function labels(){const s=lab[st.vis].filter(a=>!a[4]||st.tralle==='med').map(([t,...p],i)=>{v3.set(p[0],p[1],p[2]);root.localToWorld(v3);v3.project(cam);return{t,i,x:(v3.x+1)/2*W,y:(1-v3.y)/2*H}});
  if(W<620){svg.innerHTML='';$('lab').innerHTML=s.map(q=>`<span class="nr" style="left:${q.x}px;top:${q.y}px">${q.i+1}</span>`).join('');const h=s.map(q=>`<span><b>${q.i+1}</b>${q.t}</span>`).join('');if($('key').innerHTML!==h)$('key').innerHTML=h;return}
  $('key').innerHTML='';let l='',o='';s.sort((a,b)=>a.x-b.x);const h=s.length>>1;[s.slice(0,h),s.slice(h)].forEach((c,r)=>{c.sort((a,b)=>a.y-b.y);const g=Math.min(54,(H-50)/c.length);let y=Math.max(14,Math.min(H-20-g*(c.length-1),(c[0].y+c[c.length-1].y)/2-g*(c.length-1)/2));for(const q of c){const X=r?W-150:150;l+=`<path d="M${r?X-6:X+6} ${y}L${q.x} ${q.y}" stroke="var(--ink)" stroke-width="1.3" fill="none"/><circle cx="${q.x}" cy="${q.y}" r="3.5" fill="var(--red)" stroke="#fff"/>`;o+=`<span style="top:${y-9}px;${r?`left:${X}px`:`right:${W-X}px`}">${q.t}</span>`;y+=g}});svg.innerHTML=l;$('lab').innerHTML=o}
-const ax1=new T.Vector3(0,1,1).normalize(),ax2=new T.Vector3(0,1,-1).normalize(),tgt={rett:[0,0,0],opp:[0,0,14],rull:[-18,18,0],land:[18,18,6]},D=Math.PI/180;let t0=performance.now();
+const tgt={rett:[0,0,0],opp:[0,0,12],rull:[-18,18,0],land:[10,10,15]},D=Math.PI/180;let t0=performance.now();
 function frame(t){requestAnimationFrame(frame);if(!W||document.hidden)return;const dt=Math.min(.05,(t-t0)/1e3);t0=t;const e=still?1:1-Math.exp(-dt*7);az+=(taz-az)*e;el+=(tel-el)*e;
- const w=tgt[st.man];ang.h+=(w[0]-ang.h)*e;ang.v+=(w[1]-ang.v)*e;ang.t+=(w[2]-ang.t)*e;A.flaperon_h.rotation.y=ang.h*D;A.flaperon_v.rotation.y=ang.v*D;A.hale_h.rotation.y=A.hale_v.rotation.y=-ang.t*D;A.vhale_h.quaternion.setFromAxisAngle(ax1,-ang.t*D);A.vhale_v.quaternion.setFromAxisAngle(ax2,-ang.t*D);
- const V=st.hale==='v';A.finner.visible=A.hale_h.visible=A.hale_v.visible=!V;A.vhale_h.visible=A.vhale_v.visible=V;A.batteri.position.x=V?M.v.batteri-M.batteri:0;A.gyro.position.set(V?-12:0,0,V?5.5:0);tp+=((st.tralle==='med'?0:1)-tp)*(still?1:1-Math.exp(-dt*2.5));A.tralle.position.set(tp*300,0,-tp*170);A.tralle.visible=tp<.97;A.tralle.material.transparent=tp>.01;A.tralle.material.opacity=1-tp;
- for(const[k,a]of[['flaperon_h',ang.h],['flaperon_v',ang.v],['hale_h',ang.t],['hale_v',ang.t],['vhale_h',ang.t],['vhale_v',ang.t]])A[k].material.color.setHex(Math.abs(a)>1?0xd21f2b:0x4a5158);
+ const w=tgt[st.man];ang.h+=(w[0]-ang.h)*e;ang.v+=(w[1]-ang.v)*e;ang.t+=(w[2]-ang.t)*e;A.flaperon_h.rotation.y=ang.h*D;A.flaperon_v.rotation.y=ang.v*D;A.hale_h.rotation.y=A.hale_v.rotation.y=-ang.t*D;A.luke_h.rotation.y=A.luke_v.rotation.y=-(1-tp)*24*D;
+ tp+=((st.tralle==='med'?0:1)-tp)*(still?1:1-Math.exp(-dt*2.5));A.tralle.position.set(tp*300,0,-tp*170);A.tralle.visible=tp<.97;A.tralle.material.transparent=tp>.01;A.tralle.material.opacity=1-tp;
+ for(const[k,a]of[['flaperon_h',ang.h],['flaperon_v',ang.v],['hale_h',ang.t],['hale_v',ang.t]])A[k].material.color.setHex(Math.abs(a)>1?0xd21f2b:0x4a5158);
  const inn=st.vis==='inni';skin.transparent=inn;skin.opacity=inn?.2:1;skin.depthWrite=!inn;for(const k of['kanal','viftehus','rotor','batteri','regulator','gyro','servoer','karbon'])A[k].visible=inn;air.visible=inn;
  if(!still)A.rotor.rotation.x+=dt*9;const q=pg.attributes.position;for(let i=0;i<np;i++){const u=((i/np*2+(still?0:t*.00028))%1),p=cu[i%2].getPoint(u),j=((i*37)%11-5)*.9,k=((i*53)%11-5)*.9;q.setXYZ(i,p.x,p.y+j,p.z+k)}q.needsUpdate=true;
  const r=Math.max(1080,733*W/(W-(W<620?10:W<900?270:190))/(.4987*cam.aspect));cam.position.set(Math.cos(az)*Math.cos(el)*r,Math.sin(az)*Math.cos(el)*r,Math.sin(el)*r);cam.lookAt(0,0,0);cam.updateMatrixWorld();R.render(sc,cam);labels()}

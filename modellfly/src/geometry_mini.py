@@ -66,12 +66,12 @@ def lag(finner=True, kort=0.):
         p = trimesh.creation.box((7, .9, 9)); p.apply_transform(trimesh.transformations.rotation_matrix(np.radians(35), (0, 0, 1))); p.apply_translation((0, 0, 10.4)); p.apply_transform(trimesh.transformations.rotation_matrix(k * np.pi / 6, (1, 0, 0))); p.apply_translation((VIFTE_X + 6, 0, Z_AKSE)); bl.append(p)
     D["rotor"] = trimesh.util.concatenate(bl); return D
 # masse (g) og plassering (x); skallets tyngdepunkt regnes fra overflaten
-def balanse(D, cg, hale=("hale_h", "hale_v")):
+def balanse(D, cg, hale=("hale_h", "hale_v"), mb=42, ekstra=()):
     fl = [D[k] for k in ("skall", "flaperon_h", "flaperon_v", *hale)]; A = sum(m.area for m in fl); xs = sum(m.area * m.triangles_center.T[0] @ m.area_faces / m.area for m in fl) / A
     g = A / 1e6 * .45e-3 * 600 * 1e3
     L = [("Skall i LW-PLA", g, xs), ("Ribber og motorfeste", 22, 375), ("Karbonrør og hengsler", 12, 425), ("Lim og skruer", 10, xs), ("Vifte med motor", 15, VIFTE_X + 12), ("Fartsregulator", 10, 215),
-         ("3 servoer", 14, 389), ("Mottaker og gyro", 10, 202), ("Kabler", 8, 225), ("Slitesåle under buken", 5, 290)]
-    mb = 42; m = sum(a[1] for a in L) + mb; return L, m, (m * cg - sum(a[1] * a[2] for a in L)) / mb, A / 1e6
+         ("3 servoer", 14, 389), ("Mottaker og gyro", 10, 202), ("Kabler", 8, 225), ("Slitesåle under buken", 5, 290), *ekstra]
+    m = sum(a[1] for a in L) + mb; return L, m, (m * cg - sum(a[1] * a[2] for a in L)) / mb, A / 1e6
 def plass(x0, x1, by):  # ledig høyde (under, over) for en boks med bredde by
     x = np.linspace(x0, x1, 20); u, l = halve(x, np.full(20, by / 2.)); return round(float(l.min() - 1), 1), round(float(u.min() - 1), 1)
 if __name__ == "__main__":

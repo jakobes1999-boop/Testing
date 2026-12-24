@@ -12,7 +12,10 @@ def halve(x, y):
     yr = np.maximum(y, d.Y_CHINE); c = d.X_TE - d.x_le(yr); s = (x - d.x_le(yr)) / c
     hw = np.where(s > 0, naca_half(s, TC) * c, 0); r = np.clip(y / np.minimum(d.y_kant(x), d.Y_CHINE), 0, 1)
     b = np.maximum(.5 * (1 + np.cos(np.pi * r**1.15)), 0) * body_h(x); f = lambda H: (hw**3 + (H * b)**3)**(1 / 3) + EDGE
-    return f(H_UP) + 6 * np.exp(-((x - 172) / 34)**2) * np.exp(-(y / 13)**2), f(H_LO)
+    z = 0.
+    if d.KRUM:  # NACA-middellinje (p = 0,4) i ytterving, tones inn fra kroppen
+        t = np.clip(s, 0, 1); z = d.KRUM * c * np.where(t < .4, (.8 * t - t**2) / .16, (.2 + .8 * t - t**2) / .36) * np.clip((y - 45) / 30, 0, 1)
+    return f(H_UP) + 6 * np.exp(-((x - 172) / 34)**2) * np.exp(-(y / 13)**2) + z, f(H_LO) - z
 def hoved(nx=90, n=44):
     x = np.unique(np.r_[np.linspace(0, 40, 12), np.linspace(40, d.X_TE, nx)]); e = np.sin(np.linspace(0, np.pi / 2, n)); e = np.unique(np.r_[-e, e])
     X = np.repeat(x[:, None], len(e), 1); Y = e[None] * d.y_kant(x)[:, None]; u, l = halve(X, np.abs(Y)); a, b = X.shape

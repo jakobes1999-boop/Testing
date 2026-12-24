@@ -1,5 +1,6 @@
 """KORP mini: 40 cm spenn, 30 mm innvendig vifte, haleflate, to finner. Mål i mm, x bakover fra nesen."""
 import numpy as np
+KRUM = 0.  # krumning i ytterving, andel av korde
 X_CHINE, Y_CHINE, SWEEP, Y_TIP, X_TE = 270., 50., 50., 200., 555.  # nesen forlenget 45 mm for å få batteriet langt nok fram
 T = np.tan(np.radians(SWEEP)); X_TIP = X_CHINE + (Y_TIP - Y_CHINE) * T
 BAK = dict(x1=645., y=40.)                                       # bakkropp
@@ -17,3 +18,7 @@ def planform():
     return dict(S=S, b=2 * Y_TIP / 1e3, MAC=2 * np.trapezoid(c**2, y / 1e3) / S)
 # V-hale 45 grader: dx = flyttet fram, kort = hvor mye bakkropp og dyse kortes [mm]
 VHALE = dict(bak=dict(dx=0., kort=0.), tett=dict(dx=75., kort=45.), opp=dict(dx=140., kort=80.))
+def sett(b=400., krum=0., flapkorde=32.):
+    """Bytt vinge: spenn b [mm], krumning (0.02 = 2 %), dybde på flaperon [mm]."""
+    global Y_TIP, X_TIP, _x, FLAPERON, KRUM
+    Y_TIP = b / 2; X_TIP = X_CHINE + (Y_TIP - Y_CHINE) * T; _x = np.linspace(0, X_TIP, 9001); KRUM = krum; FLAPERON = {**FLAPERON, "y1": Y_TIP - 8, "chord": flapkorde}

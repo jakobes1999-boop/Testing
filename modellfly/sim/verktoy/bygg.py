@@ -37,8 +37,8 @@ for p,hull,g in flate(lambda g:'building' in g and g.get('building')!='no' and g
     fl_=(int((poly.centroid.x-bx)//405),int((poly.centroid.y-by)//405)); C=g.get('building:colour',''); C=tuple(int(C[i:i+2],16) for i in(1,3,5)) if len(C)==7 and C[0]=='#' else FARGE[ty][rng.integers(len(FARGE[ty]))]; C=tuple(int(np.clip(c+rng.integers(-8,9),0,255)) for c in C)
     flatt=top-e<1.3 or (ty==3 and top-e<2.5) or g.get('roof:shape')=='flat'; tk=(FLATT if flatt else TAK); tk=tk[rng.integers(len(tk))]; tk=tuple(int(np.clip(c+rng.integers(-7,8),0,255)) for c in tk)
     kant=[np.array(poly.exterior.coords)]+[np.array(i.coords) for i in poly.interiors]; form='flatt' if flatt else 'valm'
-    if not flatt and fyll>.86 and not poly.interiors:   # saltak eller valm etter hva høydene passer med
-        a,b=(rc[1]-rc[0],rc[2]-rc[1]); L,B=(a,b) if l1>=l2 else (b,a); o=rc[0] if l1>=l2 else rc[1]; u=L/np.linalg.norm(L); w=B/np.linalg.norm(B); LL,BB=np.linalg.norm(L),np.linalg.norm(B)
+    if not flatt and fyll>.95 and not poly.interiors:   # saltak eller valm etter hva høydene passer med
+        a,b=(rc[1]-rc[0],rc[2]-rc[1]); L,B=(a,b) if l1>=l2 else (b,a); o=rc[0]; u=L/np.linalg.norm(L); w=B/np.linalg.norm(B); LL,BB=np.linalg.norm(L),np.linalg.norm(B)
         q=np.c_[gx,gy]-o; s_,t_=q@u,q@w; hs=e+(top-e)*(1-abs(t_/BB*2-1)); hv=e+(top-e)*np.minimum(1,np.minimum(1-abs(t_/BB*2-1),np.minimum(s_,LL-s_)/(BB/2)))
         form='sal' if ((h-g0-hs)**2).mean()<=((h-g0-hv)**2).mean()*1.1 else 'valmr'
     base=g0-1.5; ant[form]=ant.get(form,0)+1; U0=rng.integers(0,50)
@@ -71,11 +71,12 @@ for p,hull,g in flate(lambda g:'building' in g and g.get('building')!='no' and g
             if n[2]<0: q=q[::-1]; n=-n
             legg(fl_,q,np.tile(n,(len(q),1)),np.c_[np.linalg.norm(q[:,:2]-q[0,:2],axis=1),(q[:,2]-g0)],[(0,i,i+1) for i in range(1,len(q)-1)],tk,10)
     else:   # valm/mansard for vilkårlig grunnplan: innrykket flate på mønehøyde
-        d2=min(dm*.92,(top-e)/.75); inn_=poly.buffer(-d2,join_style=2)
+        inn=lambda d_: poly.buffer(-d_,join_style=2,mitre_limit=3).intersection(poly.buffer(-d_*.6))
+        d2=min(dm*.92,(top-e)/.75); inn_=inn(d2)
         for _ in range(6):
             if not inn_.is_empty and inn_.area>.5: break
-            d2*=.8; inn_=poly.buffer(-d2,join_style=2)
-        G=[q for q in (inn_.geoms if inn_.geom_type=='MultiPolygon' else [inn_]) if q.area>.3]
+            d2*=.8; inn_=inn(d2)
+        G=[q for q in (inn_.geoms if hasattr(inn_,'geoms') else [inn_]) if q.geom_type=='Polygon' and q.area>.3]
         for q in G: v,f=tri(q); legg(fl_,np.c_[v,np.full(len(v),g0+top)],np.tile([0,0,1],(len(v),1)),np.c_[v[:,0]%64,np.zeros(len(v))],f,tk,9)
         ri=poly.difference(unary_union(G)) if G else poly
         for q in (ri.geoms if ri.geom_type=='MultiPolygon' else [ri]):

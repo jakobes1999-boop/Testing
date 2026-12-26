@@ -15,13 +15,14 @@ def inn(n, m):
     if not os.path.exists(B + n + ".stl"): return
     bpy.ops.wm.stl_import(filepath=B + n + ".stl"); o = bpy.context.selected_objects[0]; me = o.data; o.scale = (.001,) * 3; bpy.context.view_layer.objects.active = o; bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     import bmesh; q = bmesh.new(); q.from_mesh(me); bmesh.ops.remove_doubles(q, verts=q.verts, dist=2e-6); q.to_mesh(me); q.free(); me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(28)); me.materials.clear(); me.materials.append(m); o.parent = fly; return o
-kile = var in ("side", "f35", "oval")
+kile = var in ("side", "f35", "oval", "f22")
 for n, m in ((var + "_skall", GRA), (var + "_inn", ORA), (var + "_plate", GUL), (var + "_rist", GUL), ("hale", GRA), ("flaperon", LYS), ("finner", GRA), ("vifte", HVIT), ("rotor", SORT), ("kile" if kile else "saale", ROD)): inn(n, m)
-naer = modus == "naer"; modus = "gress" if naer else modus
+naer = modus == "naer"; front = modus == "front"; modus = "gress" if naer else "luft" if front else modus
 if modus == "gress": fly.location = (-.36, 0, .041 if kile else .029); fly.rotation_euler = (math.radians(2.0), 0, 0)
 else:
-    under = var in ("dagens", "kinn", "mig", "f35", "oval")
-    if under:   # krenget sving: undersiden vender mot kameraet
+    under = var in ("dagens", "kinn", "mig", "f35", "oval", "f22")
+    if front: fly.location = (-.36, 0, 3.); fly.rotation_euler = (0, math.radians(1), 0)
+    elif under:   # krenget sving: undersiden vender mot kameraet
         fly.location = (0, 0, 3.); M = Matrix.Rotation(math.radians(-8), 4, "Y") @ Matrix.Rotation(math.radians(-52), 4, "X"); fly.matrix_world = Matrix.Translation((0, 0, 3.)) @ M @ Matrix.Translation((-.36, 0, 0))
     else: fly.location = (-.36, 0, 3.)
 # himmel og sol
@@ -33,7 +34,7 @@ def gressmat(n, a, b):
     m = mat(n, a, .55, .3); N = m.node_tree.nodes; L = m.node_tree.links; p = next(q for q in N if q.type == "BSDF_PRINCIPLED"); oi = N.new("ShaderNodeObjectInfo"); g = N.new("ShaderNodeNewGeometry"); r = N.new("ShaderNodeValToRGB"); r.color_ramp.elements[0].color = (*a, 1); r.color_ramp.elements[1].color = (*b, 1); L.new(g.outputs["Random Per Island"], r.inputs[0]); L.new(r.outputs[0], p.inputs["Base Color"])
     if "Transmission Weight" in p.inputs: p.inputs["Subsurface Weight"].default_value = 0
     return m
-bakke = bpy.data.meshes.new("b"); st = 60.; bakke.from_pydata([(-st, -st, 0), (st, -st, 0), (st, st, 0), (-st, st, 0)], [], [(0, 1, 2, 3)]); bo = bpy.data.objects.new("bakke", bakke); sc.collection.objects.link(bo)
+bakke = bpy.data.meshes.new("b"); st = 900.; bakke.from_pydata([(-st, -st, 0), (st, -st, 0), (st, st, 0), (-st, st, 0)], [], [(0, 1, 2, 3)]); bo = bpy.data.objects.new("bakke", bakke); sc.collection.objects.link(bo)
 jm = mat("jord", (.03, .05, .012), .95, .1); N = jm.node_tree.nodes; L = jm.node_tree.links; p = next(q for q in N if q.type == "BSDF_PRINCIPLED"); no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 3; no.inputs["Detail"].default_value = 12; r = N.new("ShaderNodeValToRGB"); r.color_ramp.elements[0].position = .35; r.color_ramp.elements[1].position = .68; r.color_ramp.elements[0].color = (.035, .07, .012, 1); r.color_ramp.elements[1].color = (.09, .14, .03, 1); tc = N.new("ShaderNodeTexCoord"); L.new(tc.outputs["Object"], no.inputs["Vector"]); L.new(no.outputs[0], r.inputs[0]); L.new(r.outputs[0], p.inputs["Base Color"]); bakke.materials.append(jm)
 if modus == "gress" or under:
     gm = gressmat("gress", (.045, .11, .012), (.17, .24, .05)); fl = []
@@ -50,11 +51,12 @@ if modus == "gress" or under:
     # hekk/trær uskarpt i bakgrunnen
     tm = gressmat("lov", (.018, .05, .008), (.06, .1, .02))
     for k in range(90):
-        x = random.uniform(-26, 26); R = random.uniform(1., 2.6); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=R, location=(x, 24 + random.uniform(-2, 5), R * random.uniform(.3, 1.5))); o = bpy.context.object; o.data.materials.append(tm); tx = bpy.data.textures.new("t%d" % k, "CLOUDS"); tx.noise_scale = .5; md = o.modifiers.new("d", "DISPLACE"); md.texture = tx; md.strength = .9
+        x = random.uniform(-26, 26); R = random.uniform(1., 2.6); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=R, location=(x, 24 + random.uniform(-2, 5), R * random.uniform(.3, 1.5))); o = bpy.context.object; o.data.materials.append(tm); o.location = (o.location.y * 1.4, o.location.x * .8, o.location.z) if front else o.location; tx = bpy.data.textures.new("t%d" % k, "CLOUDS"); tx.noise_scale = .5; md = o.modifiers.new("d", "DISPLACE"); md.texture = tx; md.strength = .9
 cam = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cam); sc.collection.objects.link(co); sc.camera = co
 VIS = {"gress": ((-.98, -.92, .40), (-.01, .0, .035), 62)}
 OVER = ((-.95, -.80, 3.62), (-.02, 0, 3.01), 66); UNDER = ((-.98, -.98, 2.72), (-.02, 0, 3.0), 66)
 pos, mot, f = VIS["gress"] if modus == "gress" else (UNDER if under else OVER); 
 if naer: pos, mot, f = {"side": ((-.42, -.36, .175), (-.09, -.028, .058), 70), "rygg": ((-.42, -.30, .20), (-.08, 0, .062), 70)}.get(var, ((-.46, -.38, .06), (-.10, -.028, .022), 70))
+if front: pos, mot, f = (-1.42, -.012, 3.035), (0, -.002, 3.012), 118
 co.location = pos; co.rotation_euler = (Vector(mot) - Vector(pos)).to_track_quat("-Z", "Y").to_euler(); cam.lens = f; cam.dof.use_dof = True; cam.dof.focus_distance = (Vector((-.10, -.03, mot[2])) - Vector(pos)).length; cam.dof.aperture_fstop = (14. if naer else 9.) if modus == "gress" else 11.; cam.clip_end = 500
 sc.render.engine = "CYCLES"; c = sc.cycles; c.samples = SP; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.max_bounces = 7; sc.render.resolution_x = W; sc.render.resolution_y = round(W * .62); sc.render.resolution_percentage = 100; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = float(os.environ.get("EKSP", "0")); sc.render.image_settings.file_format = "PNG"; sc.render.filepath = os.path.abspath(ut); bpy.ops.render.render(write_still=True)

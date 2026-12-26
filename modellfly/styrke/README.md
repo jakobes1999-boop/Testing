@@ -10,3 +10,4 @@ Ikke regnet: utmatting, varme, limskjøter, fasthet mellom lagene, dynamisk kras
 - `innlop_plass.py`: totaltrykk ved ulike innløpsplasseringer (CFD med lukket innløp). `krasj.py a PQ`: neselast med innløp under og over.
 - `krasj.py v <under|mig|rygg|kinn>`: nesekrasj og buklanding for hver innløpstype. Formene lages i `src/innlop_varianter.py`.
 - `src/innlop_varianter.py` har også `f35`, `oval` (like under nesekanten, uten sugeluker) og `side` (over kanten), pluss `kile()`. `src/tegn_trykk.py` tegner trykk og luftkvalitet, `src/render_foto.py` lager foto i Blender (`bpy`).
+- `f22`: inntak utenpå kroppen med spalte. `krasj.py x <under|f35|f22> <n|b|v> <kappetykkelse> <kant>`: nesekrasj, buklanding og sving med nøyaktige kanalformer. Uten vegg i nesekanten (y = 40 mm, `kant=.5`) faller nesekrasj til 1,2 x; med veggen 2,7 x.

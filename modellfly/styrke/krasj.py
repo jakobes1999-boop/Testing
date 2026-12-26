@@ -38,6 +38,12 @@ def energi(M=.240):
         print(f"nese skall {t} fyll {fy:.0%}: opptak maks {E[-1] * .7:.1f} J (70 % slag), kraft {F[0]:.0f}-{F[-1]:.0f} N;", "; ".join(f"{V} m/s: {.5 * M * V * V:.1f} J, " + (f"{np.interp(.5 * M * V * V, E * .7, x - 50) :.0f} mm, topp {np.interp(.5 * M * V * V, E * .7, fm) / M / 9.81:.0f} g" if .5 * M * V * V < E[-1] * .7 else "mer enn nesen tar") for V in (3, 6, 8, 10, 13, 17)))
 if __name__ == "__main__":
     q = sys.argv[1:] or ["a", "b", "c"]
+    if q[0] == "x":
+        k = sys.argv[2]; e = dict(innl="eksakt", kappe=k, tk=float(sys.argv[4]) if len(sys.argv) > 4 else None, stiv=0., kant=float(sys.argv[5]) if len(sys.argv) > 5 else 0.); f = dict(boks=.45, spant=(8, 16, 24, 32), kanal=.45)
+        if sys.argv[3] == "n": nese("eksakt " + "".join(sys.argv[2:]).replace(".", "") + " ", F=236., **f, **e)
+        if sys.argv[3] == "b": buk(k + "x", kile=k != "under", **e)
+        if sys.argv[3] == "v": v.VAR = {"valgt " + k: dict(t=.4, tr=.4, **f, **e)}; W_ = v.W; v.W = W_ / "fem" / k; (v.W / "fem").mkdir(parents=True, exist_ok=True); v.trykk.cache_clear(); import shutil; shutil.copy(W_ / "fem/trykk20.npz", v.W / "fem/trykk20.npz"); v.kjor("valgt " + k)
+        sys.exit()
     if "a" in q: sp = (8, 16, 24, 32); K = dict(A=("skall 0,45", {}), B=("B: + batteriboks 0,45", dict(boks=.45)), C=("C: + spant", dict(boks=.45, spant=sp)), D=("D: + rør 4/3 i kjølen", dict(boks=.45, spant=sp, kjol=(2., 1.5))), E=("E: som C, vegger 0,9", dict(boks=.9, spant=sp)), G=("G: som C + kanalvegger", dict(boks=.45, spant=sp, kanal=.45)), H=("H: som G + kjølrør 4/3", dict(boks=.45, spant=sp, kanal=.45, kjol=(2., 1.5))), I=("I: som G, alt 0,6", dict(boks=.6, spant=sp, kanal=.6, t=.6)), P=("P: innløp under (dagens)", dict(boks=.45, spant=sp, kanal=.45)), Q=("Q: innløp på toppen", dict(boks=.45, spant=sp, kanal=.45, innl="over")), F=("F: som E, skall 0,6", dict(boks=.9, spant=sp, t=.6))); [nese(K[k][0], F=236., **K[k][1]) for k in (sys.argv[2] if len(sys.argv) > 2 else "ABCDEF")]
     if "v" in q: k = sys.argv[2]; nese("innløp " + k, F=236., boks=.45, spant=(8, 16, 24, 32), kanal=.45, innl=k); buk(k, innl=k); buk(k + '_kile', kile=True, innl=k)
     if "b" in q: hale("skall 0,45"); hale("skall 0,45 + kanalvegg 0,45", tk=.45); hale("skall 0,9", t=.9); hale("skall 0,45 + to 3/2-rør", stag=(1.5, 1.))

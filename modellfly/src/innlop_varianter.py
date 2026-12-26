@@ -22,35 +22,44 @@ def kile(ned=-41.):
     P = [(x, y, z) for x, b, z in ((150, 9, -16), (190, 11, -16), (380, 11, -16), (415, 7, -16), (196, 1.6, ned), (385, 1.6, ned), (155, 3, -25)) for y in (b, -b)]
     return K(trimesh.convex.convex_hull(np.array(P, float)), hel)
 # F-35 / oval: like under nesekanten, skråstilt åpning, skarp ytterkant og avrundet innside (leppe 2 mm). Ingen sugeluker.
-FM = {"f35": np.array([(55., -.6), (48.5, -18.), (26., -18.), (31., -.6)]), "oval": None}
+FM = {"f35": np.array([(55., -.6), (48.5, -18.), (26., -18.), (31., -.6)]), "oval": None,
+      "f22": np.array([(66., -1.5), (50., -20.), (22.5, -20.), (48., -1.5)])}   # F-22: fri av kroppen med 3 mm spalte, vegger skrått innover
 def snitt(form, mer=0., skarp=False):
     """Tverrsnitt (y, z) i faste retninger; mer = utvidelse i mm, skarp = hjørner uten avrunding (utsiden av kappen)."""
-    c0 = np.array([40.3, -9.6]); t = np.linspace(0, 2 * np.pi, 96, endpoint=False)
-    if form == "f35":
+    c0 = np.array([46., -12.]) if form == "f22" else np.array([40.3, -9.6]); t = np.linspace(0, 2 * np.pi, 96, endpoint=False)
+    if form in ("f35", "f22"):
         from shapely.geometry import Polygon, LineString
-        h_ = np.arctan2(*(FM["f35"] - c0).T[::-1]) % (2 * np.pi); t = np.unique(np.r_[t, h_, (h_ + .02) % 6.2831, (h_ - .02) % 6.2831]); q = Polygon(FM["f35"]); q = q.buffer(mer, join_style=2) if skarp else q.buffer(-1.8).buffer(1.8 + mer, quad_segs=12)
+        h_ = np.arctan2(*(FM[form] - c0).T[::-1]) % (2 * np.pi); t = np.unique(np.r_[t, h_, (h_ + .02) % 6.2831, (h_ - .02) % 6.2831]); q = Polygon(FM[form]); q = q.buffer(mer, join_style=2) if skarp else q.buffer(-1.8).buffer(1.8 + mer, quad_segs=12)
         P = np.array([(lambda h: h if h.geom_type == "Point" else list(h.geoms)[0])(q.exterior.intersection(LineString([c0, c0 + 80 * np.array([np.cos(a), np.sin(a)])]))).coords[0] for a in t])
     else: a, b, v = 15. + mer, 9. + mer, np.radians(12); P = c0 + np.stack([a * np.cos(t) * np.cos(v) - b * np.sin(t) * np.sin(v), a * np.cos(t) * np.sin(v) + b * np.sin(t) * np.cos(v)], -1)
     return P, c0, t
-def leppe(P): return 246. + .45 * (-.6 - P[:, 1]) + .34 * (P[:, 0] - 28)   # x for åpningen: øvre, indre hjørne lengst fram
+def leppe(P, form="f35"):
+    if form == "f22": return 236. + 1.05 * (P[:, 0] - (48 + (P[:, 1] + 1.5) * 25.5 / 18.5)) + .45 * (-1.5 - P[:, 1])   # leppen følger vingeforkanten
+    return 246. + .45 * (-.6 - P[:, 1]) + .34 * (P[:, 0] - 28)   # x for åpningen: øvre, indre hjørne lengst fram
 def bane(form, s, ut=0., start=0.):
     """Ringer fra 5 mm bak leppen til viften; ut = veggtykkelse utenpå (kappen)."""
-    P0, c0, t = snitt(form, ut, ut > 0); A0 = leppe(snitt(form)[0]) + start; R = []
+    P0, c0, t = snitt(form, ut, ut > 0); A0 = leppe(snitt(form)[0], form) + start; R = []
     for w in (0., .12, .22, .32, .42, .52, .62, .72, .86, 1.):
         x = A0 + (375. - A0) * w; g_ = w * w * (3 - 2 * w); C = c0 + (np.array([6.5, Z]) - c0) * g_; E = np.stack([(10.5 + ut) * np.cos(t), (17. + ut) * np.sin(t)], -1); Q = (P0 - c0) * (1 - g_) + E * g_ + C; R.append(np.c_[x, s * Q[:, 0], Q[:, 1]])
     return R
 def kantkanal(form, s):
     R = []; P0, c0, t = snitt(form)
-    for u, mer in ((-26, None), (-14, -2.), (-3, 1.), (0, 2.), (.6, 1.25), (1.6, .5), (3., .08)):   # renne foran, så avrundet leppe; aldri gjennom nesekanten
-        P = snitt(form, mer)[0] if mer is not None else c0 + (P0 - c0) * .45 + [-6, 4]; P[:, 1] = np.minimum(P[:, 1], -.35); R.append(np.c_[leppe(P0) + u, s * P[:, 0], P[:, 1]])
+    for u, mer in ((-26, None), (-14, -2.), (-3, 1.), (0, 2.), (.6, 1.25), (1.6, .5), (3., .08))[3 if form == 'f22' else 0:]:   # renne foran, så avrundet leppe; aldri gjennom nesekanten
+        P = snitt(form, mer)[0] if mer is not None else c0 + (P0 - c0) * .45 + [-6, 4]; P[:, 1] = np.minimum(P[:, 1], -.35); R.append(np.c_[leppe(P0, form) + u, s * P[:, 0], P[:, 1]])
     B_ = bane(form, s, start=5.)
     for r in B_[:2]: r[:, 2] = np.minimum(r[:, 2], -.35)
     m = g.loft(R + B_); m.fix_normals(); return m
 def kantkappe(form, s):
-    R = bane(form, s, 2.2, start=.3)[:9]
+    R = bane(form, s, 1.6 if form == "f22" else 2.2, start=.3)[:9]
     for r in R[:4]: r[:, 2] = np.minimum(r[:, 2], 1.)
-    m = g.loft(R); m.fix_normals(); return m
+    m = g.loft(R); m.fix_normals()
+    if form == "f22":   # ytterveggen fortsetter rett bakover og inn under vingen
+        P, c0, t = snitt(form, 1.6, True); L = leppe(snitt(form)[0], form); R = []
+        for u, w, c1 in ((.3, 1., (0, 0)), (24, 1., (0, 0)), (50, .93, (44, -10.5)), (80, .78, (41.5, -8.5)), (112, .55, (40, -7)), (150, .1, (40, -6))): Q = np.array(c1) + (P - (c0 if w < 1 else 0)) * w; R.append(np.c_[L + u, s * Q[:, 0], np.minimum(Q[:, 1], 1.)])
+        f = g.loft(R); f.fix_normals(); m = U(m, f)
+    return m
 f35 = [kantkanal("f35", s) for s in (1, -1)]; f35kappe = [kantkappe("f35", s) for s in (1, -1)]; oval = [kantkanal("oval", s) for s in (1, -1)]; ovalkappe = [kantkappe("oval", s) for s in (1, -1)]
+f22 = [kantkanal("f22", s) for s in (1, -1)]; f22kappe = [kantkappe("f22", s) for s in (1, -1)]
 dor = lambda sd: [g.boks(352, s * 14, sd * 22, 28, 17, 24) for s in (1, -1)]
 def plate(sd, vink=0.):
     m2 = hel.copy(); m2.apply_translation((0, 0, -sd * 1.2)); ut = []
@@ -65,7 +74,7 @@ def rist():
     return c(ut)
 VAR = {"dagens": (lambda: (skall(under, (), dor(-1)), under, plate(-1, 28), None)), "mig": (lambda: (skall(under, (), dor(1)), under, plate(1, 28), rist())),
        "rygg": (lambda: (skall(rygg, (pukkel, sokkel)), rygg, None, None)), "kinn": (lambda: (skall(kinn, kappe, dor(1)), kinn, plate(1, 28), None)),
-       "f35": (lambda: (skall(f35, f35kappe), f35, None, None)), "oval": (lambda: (skall(oval, ovalkappe), oval, None, None)),
+       "f22": (lambda: (skall(f22, f22kappe), f22, None, None)), "f35": (lambda: (skall(f35, f35kappe), f35, None, None)), "oval": (lambda: (skall(oval, ovalkappe), oval, None, None)),
        "side": (lambda: (skall(side, sidekappe, dor(1)), side, plate(1, 28), None))}
 if __name__ == "__main__":
     def pk(m): m = m.copy(); m.merge_vertices(); v = np.round(m.vertices * 40).astype("<i2"); assert len(v) < 65536; return [base64.b64encode(v.tobytes()).decode(), base64.b64encode(m.faces.astype("<u2").tobytes()).decode()]

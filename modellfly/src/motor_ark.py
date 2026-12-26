@@ -4,7 +4,7 @@ M, ut = sys.argv[1:3]; W = 1080; F = lambda s, b=False: ImageFont.truetype("/usr
 R = [("kanal", "1. Glatt kanal", "Rund munning, jevn innside og 0,2 mm\nfra blad til vegg. Mindre energi går\ntapt i virvler.", "134 til 145 g skyv, 0 g vekt", "Gjør nå", "#1f7a45"),
      ("alu", "2. Skovler som kjøler", "Ledeskovlene lages i aluminium og\nskrus rett på motoren. Luftstrømmen\ntar varmen.", "Ca. 145 til 60 grader på full gass", "Gjør nå", "#1f7a45"),
      ("batteri", "3. Fire celler i batteriet", "Motoren er laget for 4S. I dag bruker\nvi halve effekten. Bygger på 1 og 2.", "230 g skyv, som vekten av flyet", "Neste steg", "#b4560f"),
-     ("stor", "4. Større vifte, 40 mm", "Flytter mer luft saktere, og det koster\nmindre strøm. Kroppen blir 5 mm høyere.", "Med punkt 1: 151 g, 1,8 min lengre", "Neste steg", "#b4560f"),
+     ("stor", "4. Større vifte, 40 mm", "Flytter mer luft saktere. Med vår motor\ngir den lite utover punkt 1.", "Med punkt 1: 156 g, 1,1 min lengre", "Vent", "#5b6770"),
      ("to", "5. To vifter", "Som ekte YF-23. Mer kraft, men 20 g\ntyngre og nesten dobbel strøm.", "252 g skyv, 1,5 min kortere tur", "Til YF-23", "#2b5d9b"),
      ("jet", "6. Jetklaff", "Strålen blåses ut av en spalte langs\nbakkanten og bøyes ned. Vingen løfter\nmer.", "Laveste fart 21 til 16 km/t", "Eksperiment", "#2b5d9b"),
      ("blader", "7. 17 blader", "Hvinet blir så lyst at voksne knapt\nhører det. Skyvet er det samme.", "6,4 til 15,5 kHz på full gass", "Eksperiment", "#2b5d9b"),

@@ -19,6 +19,13 @@ elif scene == "to": [vifte(st=LYS, y=q) for q in (-19.5, 19.5)]; cam_, mot, f, g
 elif scene == "jet": inn("jetving", GRA); inn("jetstrale", JET); cam_, mot, f, gulv = (3.1, -5.2, 1.35), (1.12, -.85, -.12), 60, -.75
 elif scene == "blader": inn("rotor", ORA, y=21); inn("rotor17", ORA, y=-21); cam_, mot, f, gulv = (-1.35, -.35, .35), (0, 0, 0), 62, -.2
 elif scene == "ejektor": vifte(st=LYS); inn("dyse_kutt", GRA); inn("kappe_kutt", LYS); cam_, mot, f, gulv = (-1.1, -1.85, .80), (.56, 0, .0), 60, -.33
+elif scene.startswith("s_"):   # 40 mm, 17 blader
+    alt = lambda k=None, **q: [inn("s_" + n, m, **q) for n, m in (("rotor", ORA), ("nesekon", ORA), ("motor", SORT), ("skovler_aluminium", ALU), ("halekon", LYS), (k, LYS)) if n]
+    if scene == "s_hoved": alt("kanal_kutt"); cam_, mot, f, gulv = (-.80, -1.75, .55), (.08, 0, -.01), 56, -.36
+    elif scene == "s_front": alt("kanal"); cam_, mot, f, gulv = (-1.75, -.55, .30), (-.1, 0, 0), 58, -.36
+    elif scene == "s_rotorer": inn("rotor", ORA, y=24); inn("s_rotor", ORA, y=-23); inn("s_nesekon", ORA, y=-23); cam_, mot, f, gulv = (-1.5, -.40, .38), (0, .0, 0), 62, -.21
+    elif scene == "s_tre": inn("rotor", ORA, y=45); inn("s_rotor", ORA); inn("s_nesekon", ORA); inn("s_rotor9", GUL, y=-46); inn("s_nesekon", GUL, y=-46); cam_, mot, f, gulv = (-2.1, -.02, .42), (0, -.005, 0), 55, -.21
+    elif scene == "s_skovler": inn("s_motor", SORT, x=-14); inn("s_skovler_aluminium", ALU, x=6); cam_, mot, f, gulv = (-.70, -1.0, .50), (.18, 0, 0), 60, -.25
 g = mat("gulv", (.80, .83, .86), .7); me = bpy.data.meshes.new("g"); n = 24; V = []; F = []     # hulkil: gulv som bøyer opp til bakvegg
 P = [(-6, 0)] + [(1.6, 0)] + [(1.6 + 1.5 * math.sin(a), 1.5 - 1.5 * math.cos(a)) for a in [math.pi / 2 * i / n for i in range(1, n + 1)]] + [(3.1, 9)]
 d = Vector((mot[0] - cam_[0], mot[1] - cam_[1], 0)).normalized(); s = Vector((-d.y, d.x, 0))

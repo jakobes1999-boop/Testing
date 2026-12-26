@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luftinntak til KORP mini</title>
+<meta name="claude:search" content="Interaktiv 3D-modell som sammenligner fire plasseringer av luftinntaket på et lite modellfly: dagens under kanten, MiG-29-luker på toppen, inntak på ryggen som X-47B, og inntak som peker framover som F/A-18. Under står hvordan de tåler landing og krasj, og hvor god luft viften får.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#6dbce4,#123c55);--bg:light-dark(#fff,#0d1a22);--ink:light-dark(#14171a,#eef4f7);--dim:light-dark(#4b545b,#a9b8c1);--line:light-dark(#d4dade,#2b3f4b);--red:light-dark(#c8161d,#ff5a57);--bar:light-dark(#14171a,#dfe8ed);--btn:light-dark(#fff,#0d1a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,b.n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,6vw,52px)}h2{font-size:32px;margin-bottom:8px}p{margin:0 0 16px;max-width:64ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.w{max-width:1240px;margin:auto}
+#top{background:var(--sky);padding-top:24px;padding-bottom:24px}
+#head{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:end;justify-content:space-between}#head p{margin:0;font-size:17px}
+#stage{position:relative;height:clamp(360px,58vh,600px);margin:8px 0}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-3px}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lab span{position:absolute;font-weight:600;font-size:14px;line-height:1.2;pointer-events:none;white-space:nowrap}
+#lab.chip span:not(.nr){background:var(--bg);padding:2px 7px;border-radius:3px}
+#lab .nr,#key b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600}
+#lab .nr{transform:translate(-50%,-50%)}#key{display:none;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-bottom:12px}#key span{display:flex;gap:6px;align-items:center}
+#msg{position:absolute;inset:0;display:grid;place-items:center;font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 28px}.ctl div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ctl i{font-style:normal;font-weight:600;flex-basis:100%}
+button{font:600 15px Barlow,system-ui,sans-serif;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--btn);color:var(--ink);border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-visible,canvas:focus-visible{outline:3px solid var(--red)}
+#say{margin:14px 0 0;min-height:48px;font-size:17px;max-width:75ch}
+#bal{position:relative;height:178px;margin-top:12px}#bal .r{position:absolute;left:0;right:0;top:88px;height:14px;background:var(--line);border-radius:7px 3px 3px 7px}
+#bal .p{position:absolute;top:82px;height:26px;background:var(--bar);border-radius:3px}#bal .m{position:absolute;top:70px;width:4px;height:50px;margin-left:-2px;background:var(--red)}
+#bal span{position:absolute;font-size:14px;line-height:1.25}#bal .o{bottom:calc(100% - 64px)}#bal .u{top:126px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:40px 56px}
+.b{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4em;gap:10px;align-items:center;margin:7px 0;font-size:15px}.b u{display:block;height:16px;background:var(--bar);border-radius:0 3px 3px 0;text-decoration:none}.b.x u{background:var(--red)}.b em{font-style:normal;font-weight:600;text-align:right}
+#road{background:var(--sky)}#road .g{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}#road b.n{font-size:26px;display:block;margin-bottom:6px}
+.s{color:var(--dim);font-size:14px;margin-top:12px}
+#top.mork{--sky:#0f1f2a;--ink:#eef4f7;--bg:#0d1a22;--btn:#0d1a22;color:var(--ink)}#skala{display:flex;gap:12px;align-items:center;margin-top:14px;font-size:14px;line-height:1.25}#skala[hidden]{display:none}#skala u{height:14px;flex:0 1 320px;border-radius:2px;background:linear-gradient(90deg,#1f6fd6,#6fb6f0,#f4f4f0,#ff9a4d,#e02020)}
+@media(max-width:640px){#key{display:flex}#stage{height:330px}.b{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.6em}}
+#stage{height:clamp(340px,56vh,600px)}
+table{border-collapse:collapse;width:100%;font-size:16px;min-width:640px}td,th{text-align:left;padding:10px 16px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}tr.v td{font-weight:600}
+.g b.n{font-size:26px;display:block;margin-bottom:6px}
+</style></head><body>
+<section class="band" id="top"><div class="w">
+<div id="head"><h1>Hvor skal luften inn?</h1><p>Fire løsninger på KORP mini</p></div>
+<div id="stage"><div id="msg">Laster 3D-modellen …</div><svg aria-hidden="true"></svg><div id="lab" class="chip"></div></div>
+<div id="key"></div>
+<div class="ctl"><div id="c1"><i>Løsning</i></div><div id="c2"><i>Skall</i></div><div id="c4"><i>Bakke</i></div><div id="c3"><i>Se fra</i></div></div>
+<p id="say" aria-live="polite"></p>
+</div></section>
+<section class="band"><div class="w"><h2>Ryggen er tryggest ved landing</h2><p>Alle tåler en hard buklanding omtrent likt, for der er det kroppen under vingen som bærer lasten. Forskjellen er hvor lett viften suger inn gress og grus.</p>
+<div style="overflow-x:auto"><table>
+<tr><th></th><th>Åpningen over bakken</th><th>Buklanding, margin</th><th>Nesekrasj, margin</th><th>Luft til viften i landing</th></tr>
+<tr><td>I dag</td><td>8 mm</td><td>2,4 ×</td><td>2,7 ×</td><td>God</td></tr>
+<tr><td>MiG-29</td><td>8 mm med staver, luker 5 cm</td><td>2,3 ×</td><td>2,7 ×</td><td>God</td></tr>
+<tr class="v"><td>Ryggen, X-47B</td><td>57 mm</td><td>2,4 ×</td><td>2,9 ×</td><td>God</td></tr>
+<tr><td>Framover, F/A-18</td><td>7 mm</td><td>2,3 ×</td><td>1,8 ×</td><td>Litt ujevn</td></tr></table></div>
+<p class="s">Margin betyr hvor mange ganger lasten kan øke før skallet bulker. Buklanding er regnet med 14 g. Virkelig margin er trolig rundt halvparten. Kappen rundt inntaket er ikke med i styrkeregningen. Luften er vurdert fra CFD av flyet med lukket inntak. Tapet i kanalen er ikke regnet.</p></div></section>
+<section class="band" id="road"><div class="w"><h2>Hva flyene lærer oss</h2><div class="g" style="margin-top:20px">
+<div><b class="n">MiG-29</b>Lukker hovedinntakene på bakken og tar luft fra luker oppå vingeroten. Hos oss flyttes sugelukene fra buken til toppen, og de vanlige åpningene får tynne staver.</div>
+<div><b class="n">X-47B og F-107</b>Har inntaket på ryggen. Buken blir hel. Sugelukene kan kanskje droppes, men det må regnes på først. Til gjengjeld må kanalen gå i en bratt S-sving, og batteriluken blir 10 cm i stedet for 14.</div>
+<div><b class="n">F/A-18</b>Har inntak som peker framover under kanten foran vingen. Farten presser luft inn, men kappene stikker ned mot bakken og er lette å skade.</div>
+</div></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),T=window.THREE;
+const say={dagens:'I dag: to åpninger under nesekanten, og sugeluker på buken som åpner seg i lav fart.',mig:'MiG-29: sugelukene er flyttet til toppen. Staver i åpningene under holder gress ute.',rygg:'Ryggen: én åpning bak batteriluken. Kanalen går over batteriet og ned til viften. Buken er hel.',kinn:'Framover: to kapper under kanten tar luften rett forfra. Sugelukene ligger på toppen.'};
+const st={var:'rygg',skall:'tett',bakke:'av',fra:'skra'},views={skra:[-2.3,.48],under:[-2.35,-.55],side:[-Math.PI/2,.06],foran:[-Math.PI+.12,.16]};
+const upd=()=>{document.querySelectorAll('.ctl button').forEach(b=>{const[k,v]=b.id.split('-');b.setAttribute('aria-pressed',st[k]===v)});$('say').textContent=say[st.var]+(st.bakke==='pa'?' Det grønne viser gress på 2 cm når flyet ligger på slitesålen.':'')};
+const grp=(id,key,o)=>{for(const[k,t]of o){const b=document.createElement('button');b.textContent=t;b.id=key+'-'+k;b.onclick=()=>{st[key]=k;upd()};$(id).append(b)}};
+grp('c1','var',[['dagens','I dag'],['mig','MiG-29'],['rygg','Ryggen, X-47B'],['kinn','Framover, F/A-18']]);grp('c2','skall',[['tett','Tett'],['glass','Gjennomsiktig']]);grp('c4','bakke',[['av','Av'],['pa','2 cm gress']]);grp('c3','fra',[['skra','Skrått'],['under','Under'],['side','Siden'],['foran','Foran']]);upd();
+fetch('innlop.json').then(r=>r.json()).then(M=>{if(!T)throw 0;
+const stage=$('stage'),R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(R.domElement);
+const cv=R.domElement;cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label','3D-modell av flyet. Dra eller bruk piltastene for å snu.');
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(28,1,10,9000);cam.up.set(0,0,1);
+sc.add(new T.HemisphereLight(0xf0f7ff,0x9fb0bb,.95));const sun=new T.DirectionalLight(0xffffff,.8);sun.position.set(-500,-600,900);sc.add(sun);const rim=new T.DirectionalLight(0xbfe4ff,.4);rim.position.set(700,600,200);sc.add(rim);const ned=new T.DirectionalLight(0xffffff,.25);ned.position.set(-300,-300,-800);sc.add(ned);
+const dec=(s,C)=>new C(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+function geo([vs,fs],px=0,pz=0,py=0){const v=dec(vs,Int16Array),f=dec(fs,Uint16Array),n=f.length,P=new Float32Array(n*3),N=new Float32Array(n*3),F=[],at={};
+ for(let i=0;i<n;i++){const k=f[i]*3;P[i*3]=v[k]/40-px;P[i*3+1]=v[k+1]/40-py;P[i*3+2]=v[k+2]/40-pz}
+ const a=new T.Vector3,b=new T.Vector3,c=new T.Vector3;
+ for(let t=0;t<n/3;t++){a.fromArray(P,t*9);b.fromArray(P,t*9+3);c.fromArray(P,t*9+6);b.sub(a);c.sub(a);const m=b.clone().cross(c);F.push([m,m.clone().normalize()]);for(let j=0;j<3;j++)(at[f[t*3+j]]??=[]).push(t)}
+ for(let i=0;i<n;i++){const m=F[(i/3)|0][1],s=new T.Vector3;for(const t of at[f[i]])if(F[t][1].dot(m)>.8)s.add(F[t][0]);s.normalize().toArray(N,i*3)}
+ const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));return g}
+
+const root=new T.Group;root.position.set(-340,0,0);sc.add(root);const F={},Q={};
+const mk=(d,c,o={})=>{const m=new T.Mesh(geo(d),new T.MeshStandardMaterial({color:c,roughness:.6,metalness:.08,side:2,...o}));root.add(m);return m};
+const skc=[];const fc={hale:0x4a545c,finner:0x3a4249,vifte:0xe4e9ec,rotor:0xd21f2b,batteri:0xf0b429,saale:0xd21f2b};
+for(const[k,d]of Object.entries(M.felles)){F[k]=mk(d,fc[k]);if(k==='hale'||k==='finner')skc.push(F[k])}
+for(const[k,v]of Object.entries(M.var)){const g=Q[k]={};g.skall=mk(v.skall,0x3a4249);skc.push(g.skall);g.kanal=mk(v.kanal,0x1f7fc4,{transparent:true,opacity:.45,depthWrite:false});if(v.plate)g.plate=mk(v.plate,0xf0b429);if(v.rist)g.rist=mk(v.rist,0xf0b429)}
+const gr=new T.Mesh(new T.BoxGeometry(900,560,20),new T.MeshStandardMaterial({color:0x4d9a3c,transparent:true,opacity:.55,roughness:1}));gr.position.set(360,0,-19);root.add(gr);
+const U_=[[150,30,-30],[215,28,-27],[256,27,-15],[292,23,-8],[332,14,-1],[372,8,1.5],[430,8,1.5],[640,7,1.5],[760,6,1.5]],LO=z=>[[285,20,z*2],[325,15,z*1.25],[362,10,z*.45],[400,9,1.5],[640,7,1.5],[760,6,1.5]];
+const vei={dagens:[[U_,1,12,7],[LO(-24),.4,6,4]],mig:[[U_,.7,12,7],[LO(26),.6,6,4]],rygg:[[[[120,0,48],[230,0,43],[283,0,38],[300,0,36],[320,0,28.5],[342,0,14.5],[374,0,1.5],[640,0,1.5],[760,0,1.5]],1,19,8]],kinn:[[[[90,42,-13],[222,36.5,-13],[250,34.5,-12],[292,24,-8],[332,14,-1],[375,8,1.5],[640,7,1.5],[760,6,1.5]],1,10,7],[LO(26),.4,6,4]]};
+const N=420,pp=new Float32Array(N*3),pg=new T.BufferGeometry;pg.setAttribute('position',new T.BufferAttribute(pp,3));const cvs=document.createElement('canvas');cvs.width=cvs.height=32;const cx=cvs.getContext('2d');cx.fillStyle='#fff';cx.beginPath();cx.arc(16,16,14,0,7);cx.fill();const dots=new T.Points(pg,new T.PointsMaterial({color:0xffffff,size:8,map:new T.CanvasTexture(cvs),transparent:true,alphaTest:.4}));dots.frustumCulled=false;root.add(dots);
+const P=Array.from({length:N},(_,i)=>({u:Math.random(),a:Math.random()*6.283,r:Math.sqrt(Math.random()),s:i%2?1:-1,w:Math.random()}));
+const at=(L,u)=>{const x=u*(L.length-1),i=Math.min(L.length-2,x|0),f=x-i;return L[i].map((v,k)=>v+(L[i+1][k]-v)*f)};
+const lab={dagens:[['Åpning under kanten',247,-27,-18],['Sugeluke på buken',352,-14,-26],['Vifte',385,0,10]],mig:[['Åpning med staver',247,-27,-18],['Luke på toppen',352,-14,25],['Vifte',385,0,10]],rygg:[['Inntak på ryggen',281,0,49],['Batteriluke',215,0,29],['Vifte',385,0,10]],kinn:[['Kappe, peker framover',225,-40,-20],['Luke på toppen',352,-14,25],['Vifte',385,0,10]]};
+let az=-2.3,el=.48,taz=az,tel=el,last='',o=0,t0=performance.now(),W=0,H=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+new ResizeObserver(()=>{W=stage.clientWidth;H=stage.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()}).observe(stage);
+let drag=null;cv.onpointerdown=v=>{drag=[v.clientX,v.clientY];cv.setPointerCapture(v.pointerId)};cv.onpointermove=v=>{if(!drag)return;taz-=(v.clientX-drag[0])*.008;tel=Math.max(-1.4,Math.min(1.5,tel+(v.clientY-drag[1])*.006));az=taz;el=tel;drag=[v.clientX,v.clientY]};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.onkeydown=v=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[v.key];if(k){v.preventDefault();taz+=k[0];tel=Math.max(-1.4,Math.min(1.5,tel+k[1]))}};
+const svg=stage.querySelector('svg'),v3=new T.Vector3;
+function labels(){const q=lab[st.var].map(([t,...p],i)=>{v3.set(...p);root.localToWorld(v3);v3.project(cam);return{t,i,x:(v3.x+1)/2*W,y:(1-v3.y)/2*H}});
+ if(W<620){svg.innerHTML='';$('lab').innerHTML=q.map(a=>`<span class="nr" style="left:${a.x}px;top:${a.y}px">${a.i+1}</span>`).join('');const h=q.map(a=>`<span><b>${a.i+1}</b>${a.t}</span>`).join('');if($('key').innerHTML!==h)$('key').innerHTML=h;return}
+ $('key').innerHTML='';q.sort((a,b)=>a.x-b.x);let l='',h='';q.forEach((a,i)=>{const X=(i+.5)*W/q.length,Y=18;l+=`<path d="M${X} ${Y+13}L${a.x} ${a.y}" stroke="var(--ink)" stroke-width="1.3" fill="none"/><circle cx="${a.x}" cy="${a.y}" r="4" fill="var(--red)" stroke="#fff"/>`;h+=`<span style="left:${X}px;top:${Y}px;transform:translate(-50%,-50%)">${a.t}</span>`});svg.innerHTML=l;$('lab').innerHTML=h}
+function frame(t){requestAnimationFrame(frame);if(!W||document.hidden)return;const dt=Math.min(.05,(t-t0)/1e3);t0=t;const f=still?1:1-Math.exp(-dt*6);if(st.fra!==last){last=st.fra;[taz,tel]=views[st.fra]}az+=(taz-az)*f;el+=(tel-el)*f;o+=((st.skall==='glass'?1:0)-o)*f;
+ for(const k in Q)for(const n in Q[k])Q[k][n].visible=k===st.var&&(n!=='kanal'||o>.05);
+ for(const m of skc){m.material.transparent=o>.02;m.material.opacity=1-.8*o;m.material.depthWrite=o<.5}
+ const inn=o>.05;F.batteri.visible=inn;gr.visible=st.bakke==='pa';
+ const L=vei[st.var],to=L.length>1;P.forEach((p,i)=>{if(!still)p.u=(p.u+dt*.16)%1;const a=!to||p.w<L[0][1]/(L[0][1]+L[1][1])?L[0]:L[1],c=at(a[0],p.u),k=p.u<.12?1.5-p.u*4:1;pp[i*3]=c[0];pp[i*3+1]=c[1]*p.s+a[2]*p.r*Math.cos(p.a)*k*(c[0]>372?.8:1);pp[i*3+2]=c[2]+a[3]*p.r*Math.sin(p.a)*k*(c[0]>372?1.2:1)});pg.attributes.position.needsUpdate=true;
+ const r=Math.max(330/(2*Math.tan(14*Math.PI/180)),640/(2*Math.tan(14*Math.PI/180)*cam.aspect));cam.position.set(Math.cos(az)*Math.cos(el)*r,Math.sin(az)*Math.cos(el)*r,Math.sin(el)*r);cam.lookAt(0,0,0);cam.updateMatrixWorld();R.render(sc,cam);labels()}
+$('msg').remove();requestAnimationFrame(frame)}).catch(()=>{const m=$('msg');if(m)m.textContent='3D-modellen kunne ikke vises i denne nettleseren.'});
+}</script></body></html>

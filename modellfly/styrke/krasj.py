@@ -24,6 +24,12 @@ def hale(navn, F=15., t=.45, tk=0., stag=None):
     m.fast += [(n, (1, 2, 3)) for n in set(G[0])] + ([(n, (1, 2, 3)) for n in set(K[0])] if tk else []); P = [j for j in range(nt) if np.sin(a[j]) < -.5]; [m.kraft(G[-1][j], (0, 0, F / len(P))) for j in P]
     m.flate(np.array([[G[-1][j] for j in range(nt + 1)], [m.node(("e", j % nt), m.X[G[-1][j] - 1] * [1, .9, .9]) for j in range(nt + 1)], [m.node(("f", j % nt), m.X[G[-1][j] - 1] * [1, .8, .8]) for j in range(nt + 1)]]), 2., "LW", "ENDERING")
     r = m.kjor(W / ("fem/h_" + "".join(c for c in navn if c.isalnum() and c.isascii())), MAT, 6); print(f"hale  {navn:34s} {F:.0f} N: {tall(m, r, ('BAK',))}, ned {np.nanmax(r['U'][:, 2]):.1f} mm, knekkfaktor", np.round(r["knekk"][:2], 2), "støyformer", r["stoy"], flush=True)
+def buk(navn, F=34., **kw):
+    """Hard buklanding, 14 g: F oppover i slitesålen (x 170-410), motvekt fra vinger, batteri og resten av massen. Halv modell."""
+    m, O, U = v.bygg(boks=.45, spant=(8, 16, 24, 32), kanal=.45, **kw); br = {q for _, E, *_ in m.sk for e in E for q in e}; X = lambda q: m.X[q - 1]
+    m.fast = [(n, ds) for n, ds in m.fast if ds not in ((3,), (1,))]; kj = [q for q in U[:, 0] if q in br and 170 < X(q)[0] < 410]; [m.kraft(q, (0, 0, F / 2 / len(kj))) for q in kj]
+    ba = [q for q in U.ravel() if q in br and 236 < X(q)[0] < 298 and 4 < X(q)[1] < 21]; an = [q for q in U[::2, ::2].ravel() if q in br]; fb = .2 * F / 2; [m.kraft(q, (0, 0, -fb / len(ba))) for q in ba]; [m.kraft(q, (0, 0, -(F / 2 - fb) / len(an))) for q in an]
+    m.fast += [(U[44, 0], (1, 3)), (U[4, 0], (3,))]; r = m.kjor(W / ("fem/b_" + navn), MAT, 8); print(f"buk   {navn:8s} {F:.0f} N: {tall(m, r, ('OVER', 'UNDER'))}, knekkfaktor", np.round(r["knekk"][:2], 2), "støyformer", r["stoy"], flush=True)
 def energi(M=.240):
     """Ofrenese x 45-140: foldekraft for tynt skall (Alexander: 6 s t^1,5 D^0,5) pluss skummende fyll (Gibson-Ashby 0,3 s rho^1,5). Usikkert +-50 %."""
     x = np.linspace(50, 140, 200); xo = np.interp(x, *(lambda g_: (g_ + 45 * (1 - g_ / 238)**2, g_))(np.linspace(0, 238, 500))); u, l = g.halve(xo, np.zeros(200)); b = d.y_kant(xo); A = np.pi / 4 * 2 * b * (u + l); D = np.sqrt(4 * A / np.pi)
@@ -33,5 +39,6 @@ def energi(M=.240):
 if __name__ == "__main__":
     q = sys.argv[1:] or ["a", "b", "c"]
     if "a" in q: sp = (8, 16, 24, 32); K = dict(A=("skall 0,45", {}), B=("B: + batteriboks 0,45", dict(boks=.45)), C=("C: + spant", dict(boks=.45, spant=sp)), D=("D: + rør 4/3 i kjølen", dict(boks=.45, spant=sp, kjol=(2., 1.5))), E=("E: som C, vegger 0,9", dict(boks=.9, spant=sp)), G=("G: som C + kanalvegger", dict(boks=.45, spant=sp, kanal=.45)), H=("H: som G + kjølrør 4/3", dict(boks=.45, spant=sp, kanal=.45, kjol=(2., 1.5))), I=("I: som G, alt 0,6", dict(boks=.6, spant=sp, kanal=.6, t=.6)), P=("P: innløp under (dagens)", dict(boks=.45, spant=sp, kanal=.45)), Q=("Q: innløp på toppen", dict(boks=.45, spant=sp, kanal=.45, innl="over")), F=("F: som E, skall 0,6", dict(boks=.9, spant=sp, t=.6))); [nese(K[k][0], F=236., **K[k][1]) for k in (sys.argv[2] if len(sys.argv) > 2 else "ABCDEF")]
+    if "v" in q: k = sys.argv[2]; nese("innløp " + k, F=236., boks=.45, spant=(8, 16, 24, 32), kanal=.45, innl=k); buk(k, innl=k)
     if "b" in q: hale("skall 0,45"); hale("skall 0,45 + kanalvegg 0,45", tk=.45); hale("skall 0,9", t=.9); hale("skall 0,45 + to 3/2-rør", stag=(1.5, 1.))
     if "c" in q: energi()

@@ -20,8 +20,9 @@ def bygg(t=.45, ror=(2., 1.5), kjol=False, ribber=True, tr=.45, luke=True, boks=
         O.append(o); U.append(w)
     O, U = np.array(O).T, np.array(U).T
     lk = lambda c: not (luke and 175 < c[0] < 330 and c[1] < 21); inn = lambda c: not ((225 < c[0] < 285 and 12 < c[1] < 42) or (338 < c[0] < 366 and 5 < c[1] < 23))
-    if innl != "under":  # innløp og sugeluker flyttet til oversiden (eller helt lukket)
-        l0, i0 = lk, inn; inn = lambda c: True; lk = (lambda c: l0(c) and i0(c)) if innl == "over" else l0
+    h_ = lambda x0, x1, y0, y1: (lambda c: x0 < c[0] < x1 and y0 < c[1] < y1); IN, DØR = h_(225, 285, 12, 42), h_(338, 366, 5, 23)  # hull i skallet for hver innløpstype: (over, under)
+    HO, HU = {"under": ([], [IN, DØR]), "mig": ([DØR], [IN]), "rygg": ([h_(283, 345, -1, 23)], []), "kinn": ([DØR], [h_(200, 240, 23, 49)]), "over": ([IN, DØR], [])}[innl]; LK = h_(175, 272 if innl == "rygg" else 330, -1, 21)
+    lk = lambda c: not (luke and LK(c)) and not any(q(c) for q in HO); inn = lambda c: not any(q(c) for q in HU)
     m.flate(O, t, "LW", "OVER", lk); m.flate(U, t, "LW", "UNDER", inn)
     def steg(a, b, navn, tt, fra=0, behold=None):  # vegg mellom øvre og nedre linje
         mid = [m.node(("m", min(p, q), max(p, q)), (m.X[p - 1] + m.X[q - 1]) / 2) if p != q else p for p, q in zip(a, b)]
@@ -30,8 +31,8 @@ def bygg(t=.45, ror=(2., 1.5), kjol=False, ribber=True, tr=.45, luke=True, boks=
     if fyll: [steg(O[i], U[i], "SPANT%d" % i, tr, rib[2]) for i in fyll]
     if boks: steg(O[:, rib[1]], U[:, rib[1]], "BATTERIBOKS", boks)       # sidevegger i batterirommet, y = 20
     if kanal:  # innløpskanalens indre og ytre vegg, fra buken og halvveis opp
-        for yk in (11., 40.):
-            j = min(range(0, len(jy), 2), key=lambda q: abs(jy[q] - yk)); I = [i for i in range(nx + 1) if 215 < m.X[U[i, j] - 1][0] < 375]; I = I[I[0] % 2:]; A_, B_ = (U, O) if innl == 'under' else (O, U); f_ = lambda i, w: m.node(("kv", w, i, j), m.X[A_[i, j] - 1] + (m.X[B_[i, j] - 1] - m.X[A_[i, j] - 1]) * w / 4)
+        for yk in ((11., 40.) if innl != 'rygg' else (23.,)):
+            j = min(range(0, len(jy), 2), key=lambda q: abs(jy[q] - yk)); I = [i for i in range(nx + 1) if 215 < m.X[U[i, j] - 1][0] < 375]; I = I[I[0] % 2:]; A_, B_ = (U, O) if innl not in ('rygg', 'over') else (O, U); f_ = lambda i, w: m.node(("kv", w, i, j), m.X[A_[i, j] - 1] + (m.X[B_[i, j] - 1] - m.X[A_[i, j] - 1]) * w / 4)
             m.flate(np.array([[A_[i, j] for i in I], [f_(i, 1) for i in I], [f_(i, 2) for i in I]]), kanal, "LW", "KVEGG%d" % yk)
     for i in spant: steg(O[i, rib[1]:rib[2] + 1], U[i, rib[1]:rib[2] + 1], "KSPANT%d" % i, boks or tr)
     if ribber:

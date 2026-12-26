@@ -8,3 +8,4 @@
 
 Ikke regnet: utmatting, varme, limskjøter, fasthet mellom lagene, dynamisk krasj. Lineær knekking overvurderer virkelige tynne skall.
 - `innlop_plass.py`: totaltrykk ved ulike innløpsplasseringer (CFD med lukket innløp). `krasj.py a PQ`: neselast med innløp under og over.
+- `krasj.py v <under|mig|rygg|kinn>`: nesekrasj og buklanding for hver innløpstype. Formene lages i `src/innlop_varianter.py`.

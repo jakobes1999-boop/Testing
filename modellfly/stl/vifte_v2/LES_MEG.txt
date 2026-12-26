@@ -1,0 +1,22 @@
+KORP mini, vifte 2 (35 mm, bare plast)
+
+MÅL FØRST
+Motoren er BETAFPV LAVA 1104 5500 KV. Festehullene er oppgitt av leverandøren (4 x M2 på 9 mm bak og 5 mm foran).
+Høyden og diameteren er ikke oppgitt. Mål dem når motoren kommer: tegningen regner med 12,5 mm høyde og 14,2 mm diameter.
+
+PRINT
+Materiale: PETG. Ikke PLA, den blir myk av varmen fra motoren.
+rotor.stl bruker innstillinger_rotor.ini. De andre bruker innstillinger_resten.ini. Delene ligger riktig vei i filene.
+Print gjerne tre rotorer og bruk den jevneste.
+
+MONTERING
+1. Fjern støtten under bladene og puss kantene lett.
+2. Skru motoren fast i huset med M2 x 4. Ledningene skal ut av hullet i siden.
+3. Skru rotoren på motoren med M2 x 5. Sjekk at skruene ikke går inn i viklingene, og at skruehodene får plass.
+4. Drei rotoren for hånd. Klaringen skal være 0,2 mm, omtrent to ark skriverpapir. Puss tuppene hvis den tar borti.
+5. Balanser rotoren på en tynn aksel: den tunge siden synker, puss litt der.
+6. Lim på nesekonen og halekonen. Hullet bakerst i halekonen skal være åpent, det er luftinntaket til motorkjølingen.
+
+TEST
+Bruk vernebriller, og stå aldri i samme plan som bladene. Start på lav gass.
+Full gass i høyst 10 til 15 sekunder om gangen til temperaturen er målt.

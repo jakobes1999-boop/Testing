@@ -26,6 +26,15 @@ elif scene.startswith("s_"):   # 40 mm, 17 blader
     elif scene == "s_rotorer": inn("rotor", ORA, y=24); inn("s_rotor", ORA, y=-23); inn("s_nesekon", ORA, y=-23); cam_, mot, f, gulv = (-1.5, -.40, .38), (0, .0, 0), 62, -.21
     elif scene == "s_tre": inn("rotor", ORA, y=45); inn("s_rotor", ORA); inn("s_nesekon", ORA); inn("s_rotor9", GUL, y=-46); inn("s_nesekon", GUL, y=-46); cam_, mot, f, gulv = (-2.1, -.02, .42), (0, -.005, 0), 55, -.21
     elif scene == "s_skovler": inn("s_motor", SORT, x=-14); inn("s_skovler_aluminium", ALU, x=6); cam_, mot, f, gulv = (-.70, -1.0, .50), (.18, 0, 0), 60, -.25
+elif scene == "v_spreng":
+    for n, m, x in (("nesekon", ORA, -52), ("rotor", ORA, -32), ("motor", SORT, -7), ("hus", LYS, 21), ("halekon", GUL, 44)): inn("v_" + n, m, x=x)
+    cam_, mot, f, gulv = (-1.25, -2.2, .8), (.115, 0, .0), 58, -.26
+elif scene == "v_kropp":
+    for n, m in (("kropp", GRA), ("rotor", ORA), ("nesekon", ORA), ("motor", SORT), ("hus", LYS), ("halekon", GUL)): inn("k_" + n, m, x=-374)
+    cam_, mot, f, gulv = (-2.3, -1.5, 3.3), (-.1, .0, -.1), 50, -.8
+elif scene == "v_benk":
+    for n, m in (("nesekon", ORA), ("rotor", ORA), ("motor", SORT), ("hus", LYS), ("halekon", GUL), ("munning", LYS), ("stativ", GRA), ("vekt", ALU), ("skjerm", SORT)): inn("b_" + n, m)
+    cam_, mot, f, gulv = (-1.7, -4.0, 1.7), (0, -.05, .52), 62, -.17
 g = mat("gulv", (.80, .83, .86), .7); me = bpy.data.meshes.new("g"); n = 24; V = []; F = []     # hulkil: gulv som bøyer opp til bakvegg
 P = [(-6, 0)] + [(1.6, 0)] + [(1.6 + 1.5 * math.sin(a), 1.5 - 1.5 * math.cos(a)) for a in [math.pi / 2 * i / n for i in range(1, n + 1)]] + [(3.1, 9)]
 d = Vector((mot[0] - cam_[0], mot[1] - cam_[1], 0)).normalized(); s = Vector((-d.y, d.x, 0))

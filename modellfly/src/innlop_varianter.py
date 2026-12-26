@@ -4,7 +4,7 @@ from cfd_skall_mini import v_hale
 U, K, I, B = p.U, p.K, p.I, p.B; Z = g.Z_AKSE; c = trimesh.util.concatenate
 hel = g.kortnese(g.hoved(140, 60), 45.); D0 = g.lag(False); n = d.DYSE
 flk = [B(505, 700, *sorted((s * 56., s * 212.)), -60, 60) for s in (1, -1)]; fin = [v_hale(s, 0, **p.vh) for s in (1, -1)]
-ytre = U(hel, g.bakkropp(), g.ror([(n["x0"] - 25, 0, Z, 16.9, 16.9), (n["x0"], 0, Z, 18, 18), (n["x1"], 0, Z, 16.1, 16.1)])); bak = g.ror([(371, 0, Z, 17.7, 17.7), (410, 0, Z, 17.7, 17.7), (645, 0, Z, 16.4, 16.4), (680, 0, Z, 15.3, 15.3)])
+ytre = U(hel, g.bakkropp(), g.ror([(n["x0"] - 25, 0, Z, 16.9, 16.9), (n["x0"], 0, Z, 18, 18), (n["x1"], 0, Z, 16.1, 16.1)])); bak = g.ror([(370.6, 0, Z, 17.7, 17.7), (410, 0, Z, 17.7, 17.7), (645, 0, Z, 16.4, 16.4), (680, 0, Z, 15.3, 15.3)])
 Ab = np.pi * (17.7**2 - 7.2**2); a0, b0 = 14.5, .95 * Ab / 2 / np.pi / 14.5
 under = [g.ror([(238, s * 27, -21, a0, b0 * 1.15), (256, s * 27, -15.5, a0, b0), (292, s * 23, -8, 13, 9.5), (332, s * 14, -1, 11.5, 13), (375, s * 6.5, Z, 10.5, 17)]) for s in (1, -1)]
 # rygg: S-kanal over batteriet og ned til viften
@@ -36,11 +36,14 @@ def snitt(form, mer=0., skarp=False):
 def leppe(P, form="f35"):
     if form == "f22": return 236. + 1.05 * (P[:, 0] - (47 + (P[:, 1] + 1.5) * 25. / 16.5)) + .45 * (-1.5 - P[:, 1])   # leppen følger vingeforkanten
     return 246. + .45 * (-.6 - P[:, 1]) + .34 * (P[:, 0] - 28)   # x for åpningen: øvre, indre hjørne lengst fram
+def halvrund(t, r, ut=0., y0=6.5, inn=-.6):
+    """Halv sirkel med radius r om viftens akse, sett fra (y0, 0): de to kanalene møtes i nøyaktig samme runde åpning som viften, uten trinn."""
+    c_, s_ = np.cos(t), np.sin(t); q = -y0 * c_ + np.sqrt(np.maximum(r * r - (y0 * s_)**2, 0)); fl = np.where(c_ < -1e-6, (inn - ut - y0) / np.minimum(c_, -1e-6), 1e9); q = np.minimum(q, fl); return np.stack([q * c_, q * s_], -1)
 def bane(form, s, ut=0., start=0.):
     """Ringer fra 5 mm bak leppen til viften; ut = veggtykkelse utenpå (kappen)."""
     P0, c0, t = snitt(form, ut, ut > 0); A0 = leppe(snitt(form)[0], form) + start; R = []
-    for w in (0., .12, .22, .32, .42, .52, .62, .72, .86, 1.):
-        x = A0 + (375. - A0) * w; g_ = w * w * (3 - 2 * w); C = c0 + (np.array([6.5, Z]) - c0) * g_; E = np.stack([(10.5 + ut) * np.cos(t), (17. + ut) * np.sin(t)], -1); Q = (P0 - c0) * (1 - g_) + E * g_ + C; R.append(np.c_[x, s * Q[:, 0], Q[:, 1]])
+    for w in ((0., .12, .22, .32, .42, .52, .62, .72, .8, .86, .91, .95, .98, 1.) if form == "f22" else (0., .12, .22, .32, .42, .52, .62, .72, .86, 1.)):
+        x = A0 + ((371. if form == "f22" else 375.) - A0) * w; g_ = w * w * (3 - 2 * w); C = c0 + (np.array([6.5, Z]) - c0) * g_; E = halvrund(t, 17.7 + ut, ut) if form == "f22" else np.stack([(10.5 + ut) * np.cos(t), (17. + ut) * np.sin(t)], -1); Q = (P0 - c0) * (1 - g_) + E * g_ + C; R.append(np.c_[x, s * Q[:, 0], Q[:, 1]])
     return R
 def kantkanal(form, s, vegg=0.):
     if vegg: m = g.loft(bane(form, s, vegg, start=8.)); m.fix_normals(); return m   # kanalen med vegg utenpå
@@ -51,7 +54,7 @@ def kantkanal(form, s, vegg=0.):
     for r in B_[:2]: r[:, 2] = np.minimum(r[:, 2], -.35)
     m = g.loft(R + B_); m.fix_normals(); return m
 def kantkappe(form, s):
-    R = bane(form, s, 1.6 if form == "f22" else 2.2, start=.3)[:9]
+    R = bane(form, s, 1.6 if form == "f22" else 2.2, start=.3)[:10 if form == "f22" else 9]
     for r in R[:4]: r[:, 2] = np.minimum(r[:, 2], 1.)
     m = g.loft(R); m.fix_normals()
     if form == "f22":   # ytterveggen fortsetter rett bakover og inn under vingen

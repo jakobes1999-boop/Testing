@@ -24,7 +24,7 @@ void main(){ vec3 N=normalize(n); vec3 alb=pow(c,vec3(2.2)); float rel=t.y; vec3
    vec3 inne=mix(vec3(.03,.035,.04),vec3(.45,.42,.36),step(.72,h21(id*1.7+3.))*smoothstep(-.02,.02,abs(f.x)-hb.x*.45)*.8); alb=mix(alb,inne,glass);
    alb*=1.-.35*boks(f-vec2(0.,hb.y-.015),vec2(hb.x,.03),aa)*vis*skj; gl=r;
  }
- vec2 L=lysAt(w.xz+N.xz*1.6,rel+(ty>7.5?1.:.2)); float ao=ty>7.5?1.:mix(.55,1.,clamp(rel/12.,0.,1.))*mix(L.y,1.,.45); vec3 u=belys(alb,N,L.x,ao);
+ vec2 L=lysAt(w.xz+N.xz*1.6,rel+(ty>7.5?1.:.2)); float ao=ty>7.5?1.:mix(.55,1.,clamp(rel/12.,0.,1.))*mix(L.y,1.,.45); vec3 u=belys(alb,N,L.x*flySk(w),ao);
  if(glass>.01){ vec3 nn=normalize(N+vec3(gl-.5,(fract(gl*7.)-.5),fract(gl*13.)-.5)*.02); vec3 r=reflect(-V,nn); float fr=.06+.94*pow(1.-max(dot(V,nn),0.),4.); vec3 him=r.y>0.?mix(vec3(.95,1.,1.08),vec3(.28,.46,.85),clamp(r.y*1.8,0.,1.))*1.35:vec3(.16,.18,.13); float hor=smoothstep(-.02,.18,r.y-.12*stoy(r.xz*9.)); u=mix(u,mix(vec3(.13,.16,.10),him,hor),fr*glass)+uSolF*2.*glass*pow(max(dot(r,uSol),0.),900.); }
  gl_FragColor=vec4(dis(u,w),1.); ${SLUTT} }` });
   const G = new THREE.Group();

@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "@dgreenheck/ez-tree": "^1.1.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "three": "^0.160.1"
+  }
+}

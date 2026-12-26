@@ -6,7 +6,8 @@ HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE.parent / "sr
 import design_mini as d; d.NU, d.RHO = 1.46e-5, 1.225
 os.environ.setdefault("WM_PROJECT_DIR", "/usr/share/openfoam")
 V = 8.0; XCG = 0.345
-GASS, GASS_FULL = (11.2, 18.1), (21.3, 34.4)   # m/s i avsug og dyse, marsj og full gass (samme luftmengde inn og ut)
+# m/s i avsug og dyse: marsj (0,0147 m3/s) og full gass (0,028 m3/s), samme luftmengde inn og ut
+luft = lambda n: ((11.2, 18.1), (12.3, 15.4), (21.3, 34.4), (23.4, 29.2))[2 * ("full" in n) + (n[0] == "y")]
 DRIFT = lambda n: re.match(r"(k11|yf\d*)d", n)
 def soner(c, m, lab, name, lev, ym):
     """Skriver STL med navngitte soner: skrog, innt (inntak og kile, finere nett), sug og dyse. m er i meter."""
@@ -71,7 +72,7 @@ def solve(root, name, al, it):
     c = root / f"{name}_a{al:g}"; shutil.rmtree(c, ignore_errors=True); (c / "constant").mkdir(parents=True)
     (c / "constant/polyMesh").symlink_to(root / f"mesh_{name}/constant/polyMesh")
     a = np.radians(al); u = f"({V*np.cos(a):.6f} 0 {V*np.sin(a):.6f})"; k = 1.5 * (0.003 * V) ** 2; om = k / (5 * d.NU)
-    drift = DRIFT(name); gass = GASS_FULL if "full" in name else GASS
+    drift = DRIFT(name); gass = luft(name)
     vegg = lambda wall, sug, dyse: ("fly{%s}" % wall) if not drift else "skrog{%s}innt{%s}sug{%s}dyse{%s}" % (wall, wall, sug, dyse)
     bc = lambda far, wall, sug="type zeroGradient;", dyse="type zeroGradient;": "boundaryField{" + ("side2{type slip;}" if re.search(r"y\d+$", name) else "sym{type symmetryPlane;}") + "side{type slip;}inn{%s}ut{%s}" % far + vegg(wall, sug, dyse) + "}"
     fs = lambda v: (f"type fixedValue;value uniform {v};", f"type inletOutlet;inletValue uniform {v};value uniform {v};")

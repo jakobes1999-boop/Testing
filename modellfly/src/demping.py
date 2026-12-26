@@ -35,7 +35,7 @@ def korp():
         import innlop_varianter as v; m = v.fin[0 if sd > 0 else 1]; q = m.vertices; top = q[q[:, 2] > q[:, 2].max() - 1]; bun = q[q[:, 2] < q[:, 2].min() + 1]; P = [([bun[:, 0].min(), bun[:, 1].mean(), bun[:, 2].mean()], np.ptp(bun[:, 0])), ([top[:, 0].min(), top[:, 1].mean(), top[:, 2].mean()], np.ptp(top[:, 0]))]; flate(*(P if sd > 0 else P[::-1]), 6, 4, "fh" if sd > 0 else "fv", L)
     return Fly(L, pf["S"], pf["b"], pf["MAC"], (.358, 0, .0015)), dict(flap=(("vh", 1 - f["chord"] / 200.), ("vv", 1 - f["chord"] / 200.)), hale=(("hh", 0.), ("hv", 0.)))
 def yf():
-    import yf23 as Y; L = []; pf = Y.planform(); x = np.linspace(0, 389.6, 5000); xl = lambda y: float(np.interp(y, Y.bredde(x), x)); xt = lambda y: float(Y.x_te(y)); xi = lambda y: Y.XEND; f = Y.FLAP; y = np.unique(np.r_[np.linspace(40, f["y0"], 3), np.linspace(f["y0"], f["y1"], 10), np.linspace(f["y1"], 219.5, 4)])
+    import yf23 as Y; L = []; pf = Y.planform(); x = np.linspace(0, Y.TIP, 5000); xl = lambda y: float(np.interp(y, Y.bredde(x), x)); xt = lambda y: float(Y.x_te(y)); xi = lambda y: Y.XEND; f = Y.FLAP; y = np.unique(np.r_[np.linspace(40, f["y0"], 3), np.linspace(f["y0"], f["y1"], 10), np.linspace(f["y1"], 219.5, 4)])
     for sd in (1, -1):
         stripe(xl, xi, np.linspace(0, 40, 4), 14, sd, "kh" if sd > 0 else "kv", L); stripe(xl, xt, y, 10, sd, "vh" if sd > 0 else "vv", L); p0, u = Y.akse(sd); h = Y.HALE; A = np.array([h["x_le"], sd * h["y"], h["z"]]); B = A + u * h["l"] + [h["l"] * Y.T, 0, 0]; P = [(A, h["cr"]), (B, h["ct"])]; flate(*(P if sd > 0 else P[::-1]), 8, 5, "hh" if sd > 0 else "hv", L)
     return Fly(L, pf["S"], pf["b"], pf["MAC"], (Y.CG / 1e3, 0, .0015)), dict(flap=(("vh", .78), ("vv", .78)), hale=(("hh", 0.), ("hv", 0.)))

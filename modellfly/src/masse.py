@@ -23,8 +23,8 @@ if __name__ == "__main__":
     import yf23 as Y; s = Y.skall(); H = [Y.hale(1), Y.hale(-1)]; An = sum(m.area for k, m in D.items() if not k.startswith(("p_", "t_", "kile"))); gk = sum(v for k, v in W.items() if not k.startswith(("p_", "t_", "kile"))) / An
     # KORP har med skjøter, batteriboks og hengselvegger i flaten; YF får 12 prosent ekstra flate for det samme
     Dy = dict(skall=s, hh=H[0], hv=H[1], kile=Y.kile()); Wy = dict(skall=s.area * 1.12 * gk, hh=H[0].area * gk, hv=H[1].area * gk, kile=4.2); print("YF trykte deler: skall %.1f, hale %.1f g" % (Wy["skall"], 2 * Wy["hh"]), "KORP trykt %.1f" % sum(W.values()))
-    P = [("rør", 2.2, (410, 95, 1.5)), ("rør", 2.2, (410, -95, 1.5)), ("stag", 1.2, (500, 0, 5)), ("lim", 6, (380, 0, 1)), ("spant", 5.7, (410, 0, 1)), ("vifte", 14, (435, 0, 1.5)), ("flapservo", 7, (455, 0, 14)), ("haleservo", 3.5, (548, 30, 0)), ("haleservo", 3.5, (548, -30, 0)), ("gyro", 13, (150, 0, 0)), ("kabler", 9, (270, 0, 5)), ("regulator", 11, (190, 0, -8))]
+    P = [("rør", 2.2, (445, 95, 1.5)), ("rør", 2.2, (445, -95, 1.5)), ("stag", 1.2, (530, 0, 5)), ("lim", 6, (400, 0, 1)), ("spant", 5.7, (432, 0, 1)), ("vifte", 14, (457, 0, 1.5)), ("flapservo", 7, (490, 0, 14)), ("haleservo", 3.5, (330, 25, -4)), ("haleservo", 3.5, (330, -25, -4)), ("støtstenger", 2., (450, 0, 0)), ("gyro", 13, (92, 0, 0)), ("kabler", 9, (280, 0, 5)), ("regulator", 11, (205, 0, -8))]
     m0, c0, _ = tregh(Dy, Wy, P)
     for maal in (float(sys.argv[1]) if len(sys.argv) > 1 else Y.CG,):
-        xb = ((m0 * 1e3 + 31) * maal - m0 * 1e3 * c0[0] * 1e3) / 31; print("YF batteri må stå på x = %.0f (batteriet er 42 mm langt, plass fra ca. 95 til 330)" % xb); R["yf23"] = ut("YF-23 350", *tregh(Dy, Wy, P + [("batteri", 31, (xb, 0, 0))]))
+        xb = ((m0 * 1e3 + 31) * maal - m0 * 1e3 * c0[0] * 1e3) / 31; print("YF batteri må stå på x = %.0f (batteriet er 42 mm langt, midten kan stå fra ca. 135 til 330)" % xb); R["yf23"] = ut("YF-23 350", *tregh(Dy, Wy, P + [("batteri", 31, (xb, 0, 0))]))
     (g.UT / "resultater/masse.json").write_text(json.dumps(R, indent=1))

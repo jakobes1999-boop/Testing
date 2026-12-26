@@ -3,7 +3,7 @@ python krefter.py <case> ... -> CL, CD, Cm om XREF, og for halv modell sidekraft
 import sys, re, json, numpy as np; from pathlib import Path; from functools import lru_cache
 from run_cfd import V, d, luft
 from forces import body, scal, vec, field
-XREF = {"k": .358, "y": .372}; INN = {"k": (.250, .047, -.0105), "y": (.272, .047, -.011)}
+XREF = {"k": .358, "y": .372}; INN = {"k": (.250, .047, -.0105), "y": (.272, .047, -.011)}; INN2 = (.307, .047, -.011)   # yf2: inntaket flyttet bakover
 def ref(n):
     if n[0] == "y": import yf23; return yf23.planform()
     d.sett(**d.KAND["k11"][0]); return d.planform()
@@ -39,7 +39,7 @@ def krefter(case, tm):
     F = R @ F; M = R @ M; hv = 1 if ym else 2; q = .5 * V**2 * P["S"] / hv; vf = R @ np.array([np.cos(al), 0, np.sin(al)])
     if drift:   # trekk ut stråle og innbremsing: Q er volumstrøm gjennom inntakene i modellen
         Gd = G["dyse"]; ad = np.abs(Gd[3][:, 0]).sum(); cd = (Gd[2] * np.abs(Gd[3][:, :1])).sum(0) / ad; cd = ak(cd) if ym else cd * [1, 0, 1]; Vj = gass[1]; Fj = np.array([-Q * Vj, 0, 0]) if not ym else -Q * Vj * (R @ [1, 0, 0])
-        Fr = Q * V * vf; ip = np.array(INN[case.name[0]]) * ([1, 0, 1] if ym else [1, 1, 1]); F = F - Fj - Fr; M = M - np.cross(cd - xr, Fj) - np.cross(ip - xr, Fr)
+        Fr = Q * V * vf; ip = np.array(INN2 if case.name.startswith('yf2') else INN[case.name[0]]) * ([1, 0, 1] if ym else [1, 1, 1]); F = F - Fj - Fr; M = M - np.cross(cd - xr, Fj) - np.cross(ip - xr, Fr)
     L = np.array([-np.sin(al), 0, np.cos(al)]); D = np.array([np.cos(al) * np.cos(be), vf[1], np.sin(al)]); S = lambda v: round(float(v), 5)
     r = dict(CL=S(F @ L / q), CD=S(F @ D / q), CX=S(F[0] / q), CZ=S(F[2] / q), Cm=S(M[1] / q / P["MAC"]), CDv=S(R @ Fv_ @ D / q))
     r.update(CY=S(F[1] / q), Cl=S(M[0] / q / P["b"]), Cn=S(M[2] / q / P["b"])); return r   # skråvind 5 grader fra babord: Cn > 0 og Cl < 0 er stabilt. Halv modell: krefter fra styrbord side

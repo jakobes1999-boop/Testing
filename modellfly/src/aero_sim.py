@@ -7,7 +7,7 @@ def les(n):
     if t and t[-1] >= 300 and K.get(n, {}).get("it") != t[-1]: K[n] = dict(it=t[-1], **kr.snitt(p)[1])
     return K.get(n)
 ut = {}
-for fly, pre, mn, xr in (("korp", "k11d", "korp", .358), ("yf23", "yfd", "yf23", .372)):
+for fly, pre, mn, xr in (("korp", "k11d", "korp", .358), ("yf23", "yf2d", "yf23", .372)):
     P = kr.ref(pre); S, b, c = float(P["S"]), float(P["b"]), float(P["MAC"]); m = M[mn]; dx = (m["cg"][0] - xr) / c; d = D[fly]; mangler = []; B = {}
     for a in (-6, 4, 12, 20, 28):
         q = les(f"{pre}_a{a}"); B[a] = q

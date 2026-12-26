@@ -1,7 +1,7 @@
 import * as THREE from 'three'; import { inflateSync } from 'fflate';
 // Data ligger enten som vedlagte skript (window.KORP_DATA, komprimert base64, virker uten nett) eller som filer ved siden av
 export async function hent(n) {
-  const D = window.KORP_DATA; if (D && D[n]) { const b = atob(D[n]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); delete D[n]; await 0; if (a[0] == 1) return inflateSync(a.subarray(1)).buffer; return a.slice(1).buffer; }
+  const D = window.KORP_DATA; if (D && D[n]) { const b = atob(D[n]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); if (!n.startsWith('naer_')) delete D[n]; await 0; if (a[0] == 1) return inflateSync(a.subarray(1)).buffer; return a.slice(1).buffer; }
   const r = await fetch('data/' + n); if (!r.ok) throw Error('Fant ikke ' + n); return r.arrayBuffer();
 }
 export const hentJson = async n => JSON.parse(new TextDecoder().decode(await hent(n)));

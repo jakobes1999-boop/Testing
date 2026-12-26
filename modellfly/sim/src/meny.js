@@ -1,4 +1,4 @@
-export const STANDARD = { fly: 'korp', kam: 'bakke', start: 'tralle', hjelp: 'gyro', styring: 'tast', vind: 2.5, vindfra: 225, grafikk: 'auto', lyd: true, snu: false };
+export const STANDARD = { fly: 'korp', kam: 'bakke', start: 'tralle', hjelp: 'gyro', styring: 'tast', vind: 2.5, vindfra: 225, grafikk: 'auto', lyd: true, snu: false, lupe: true };
 const VALG = [
   ['fly', 'Fly', [['korp', 'KORP mini'], ['yf23', 'YF-23']]], ['kam', 'Se fra', [['bakke', 'Bakken'], ['fpv', 'Flyet'], ['folg', 'Bak flyet']]], ['start', 'Start', [['tralle', 'Tralle'], ['kast', 'Kast'], ['luft', 'I lufta']]],
   ['hjelp', 'Hjelp', [['nybegynner', 'Nybegynner'], ['gyro', 'Gyro'], ['uten', 'Uten']]], ['styring', 'Styring', [['tast', 'Tastatur'], ['mus', 'Mus'], ['touch', 'Berøring']]], ['grafikk', 'Grafikk', [['auto', 'Auto'], ['lav', 'Lav'], ['høy', 'Høy']]]];

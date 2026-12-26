@@ -104,6 +104,6 @@ function frame(t){requestAnimationFrame(frame);if(!W||document.hidden)return;con
  for(const m of skc){m.material.transparent=o>.02;m.material.opacity=1-.8*o;m.material.depthWrite=o<.5}
  const inn=o>.05;F.batteri.visible=inn;gr.visible=st.bakke==='pa';
  const L=vei[st.var],to=L.length>1;P.forEach((p,i)=>{if(!still)p.u=(p.u+dt*.16)%1;const a=!to||p.w<L[0][1]/(L[0][1]+L[1][1])?L[0]:L[1],c=at(a[0],p.u),k=p.u<.12?1.5-p.u*4:1;pp[i*3]=c[0];pp[i*3+1]=c[1]*p.s+a[2]*p.r*Math.cos(p.a)*k*(c[0]>372?.8:1);pp[i*3+2]=c[2]+a[3]*p.r*Math.sin(p.a)*k*(c[0]>372?1.2:1)});pg.attributes.position.needsUpdate=true;
- const r=Math.max(330/(2*Math.tan(14*Math.PI/180)),640/(2*Math.tan(14*Math.PI/180)*cam.aspect));cam.position.set(Math.cos(az)*Math.cos(el)*r,Math.sin(az)*Math.cos(el)*r,Math.sin(el)*r);cam.lookAt(0,0,0);cam.updateMatrixWorld();R.render(sc,cam);labels()}
+ const r=Math.max(330/(2*Math.tan(14*Math.PI/180)),790/(2*Math.tan(14*Math.PI/180)*cam.aspect));cam.position.set(Math.cos(az)*Math.cos(el)*r,Math.sin(az)*Math.cos(el)*r,Math.sin(el)*r);cam.lookAt(0,0,0);cam.updateMatrixWorld();R.render(sc,cam);labels()}
 $('msg').remove();requestAnimationFrame(frame)}).catch(()=>{const m=$('msg');if(m)m.textContent='3D-modellen kunne ikke vises i denne nettleseren.'});
 }</script></body></html>

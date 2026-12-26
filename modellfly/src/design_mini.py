@@ -41,3 +41,4 @@ KAND.update(
 KAND["k9"] = (KAND["k8"][0], dict(dx=45., kort=0., sk=.8, vinkel=60., lav=True))
 # k10: som k9, men 45 mm kortere nese (alt bak innløpet på x = 238 er likt)
 KAND["k10"] = (KAND["k9"][0], {**KAND["k9"][1], "nese": 45.})
+KAND["k11"] = (KAND["k10"][0], {**KAND["k10"][1], "f22": True})   # slank kropp, F-22-inntak, kile, ingen sugeluker

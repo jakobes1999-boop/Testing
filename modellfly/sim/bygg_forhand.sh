@@ -1,0 +1,1 @@
+cd "$(dirname "$0")" && npx esbuild src/forhand.js --bundle --outfile=ut/forhand.js --loader:.jpg=dataurl --loader:.png=dataurl --log-level=warning && echo '<!doctype html><meta charset=utf-8><body><script src="forhand.js"></script>' > ut/forhand.html && ln -sfn ../data ut/data

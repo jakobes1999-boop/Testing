@@ -1,0 +1,10 @@
+import * as THREE from 'three'; import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js'; import { SOL } from './lys.js';
+export function lagHimmel(buf, R) {   // dreier fotografert himmel så sola står riktig
+  const q = new RGBELoader().parse(buf), t = new THREE.DataTexture(q.data, q.width, q.height, THREE.RGBAFormat, q.type); t.minFilter = t.magFilter = THREE.LinearFilter; t.flipY = true; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true;
+  let m = 0, mi = 0; const w = q.width, h = q.height; for (let i = 0; i < w * h / 2; i++) { const v = q.data[i * 4 + 1]; if (v > m) { m = v; mi = i; } } const uS = (mi % w + .5) / w, soluS = Math.atan2(SOL.z, SOL.x) / (2 * Math.PI) + .5;
+  const g = new THREE.SphereGeometry(1, 48, 24), mat = new THREE.ShaderMaterial({ side: 1, depthWrite: false, depthTest: false, uniforms: { t: { value: t }, d: { value: uS - soluS }, k: { value: 1. } }, vertexShader: `varying vec3 v; void main(){ v=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position*10.,1.); gl_Position=p.xyww; }`, fragmentShader: `varying vec3 v; uniform sampler2D t; uniform float d,k; void main(){ vec3 n=normalize(v); float u=atan(n.z,n.x)/6.28318530718+.5+d; vec2 q=vec2(u,asin(clamp(n.y,-1.,1.))/3.14159265+.5); q.y=max(q.y,.502); vec3 c=texture2D(t,q).rgb; c=min(c,vec3(60.)); c=mix(vec3(.70,.80,.93)*1.1,c,smoothstep(-.01,.10,n.y)); gl_FragColor=vec4(c*k,1.); \n#include <tonemapping_fragment>
+#include <colorspace_fragment> }` });
+  const M = new THREE.Mesh(g, mat); M.frustumCulled = false; M.renderOrder = -10;
+  const s = new THREE.Scene(), M2 = new THREE.Mesh(new THREE.SphereGeometry(5, 48, 24), mat.clone()); M2.material.uniforms.t.value = t; M2.material.toneMapped = false; s.add(M2); const jord = new THREE.Mesh(new THREE.SphereGeometry(4.5, 32, 16, 0, 6.3, Math.PI / 2, Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(.10, .13, .06), side: 1 })); s.add(jord);
+  const pm = new THREE.PMREMGenerator(R), env = pm.fromScene(s, .01, .1, 20).texture; return { himmel: M, env, solElev: Math.PI * (.5 - (Math.floor(mi / w) + .5) / h) };
+}

@@ -1,42 +1,42 @@
 {
 "1_nese": [
 "LW-PLA",
-6.47,
-59
+5.98,
+56
 ],
 "2_forkropp": [
 "LW-PLA",
-13.48,
-133
+14.74,
+183
 ],
 "3_viftekropp": [
 "LW-PLA",
-19.19,
-184
+17.97,
+194
 ],
 "4_ringkropp": [
 "LW-PLA",
-7.46,
-73
+6.6,
+71
 ],
 "5_vingekropp": [
 "LW-PLA",
-12.6,
-120
+10.94,
+117
 ],
 "6_bakkropp": [
 "LW-PLA",
-9.73,
-90
+8.6,
+88
 ],
 "finne_h": [
 "LW-PLA",
-2.4,
+2.42,
 33
 ],
 "finne_v": [
 "LW-PLA",
-2.4,
+2.42,
 33
 ],
 "flaperon_h": [
@@ -59,40 +59,40 @@
 4.19,
 51
 ],
+"kile_b": [
+"LW-PLA",
+1.4,
+39
+],
+"kile_f": [
+"LW-PLA",
+1.71,
+44
+],
 "luke": [
 "LW-PLA",
-1.61,
-16
+1.3,
+13
 ],
 "p_nesespant": [
 "PETG",
-2.78,
-16
+1.57,
+9
 ],
 "p_ringspant": [
 "PETG",
-4.78,
-22
+4.14,
+19
 ],
-"sugeluke_h": [
-"LW-PLA",
-0.29,
-9
-],
-"sugeluke_v": [
-"LW-PLA",
-0.29,
-9
-],
-"t_slitesaale_b": [
+"t_slitekant_b": [
 "TPU",
-2.03,
-10
+0.59,
+2
 ],
-"t_slitesaale_f": [
+"t_slitekant_f": [
 "TPU",
-2.03,
-10
+0.53,
+2
 ],
 "vinge_h": [
 "LW-PLA",

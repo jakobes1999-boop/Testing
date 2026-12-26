@@ -4,7 +4,7 @@ from pathlib import Path
 import design_mini as d
 from geometry import naca_half, loft
 UT = Path(__file__).resolve().parent.parent
-H_UP, H_LO, TC, EDGE, Z_AKSE = 27., 23., .07, .6, 1.5
+H_UP, H_LO, TC, EDGE, Z_AKSE = 23.5, 19.5, .07, .6, 1.5   # k11: slankere kropp (k10 hadde 27 og 23)
 VIFTE_X, VIFTE_L, VIFTE_R = 375., 24., 18.5  # 35 mm vifte, se vifte_mini.py
 tan = lambda g: np.tan(np.radians(g))
 def body_h(x): return np.interp(x, [0, 15, 40, 80, 120, 170, 260, 495, 555], [.06, .25, .5, .76, .9, .97, 1, 1, .95])
@@ -31,7 +31,7 @@ def ring(x, a, bu, bl, y0=0, z0=0, n=48):
     t = np.linspace(0, 2 * np.pi, n, endpoint=False); z = np.sin(t); return np.stack([np.full(n, x), y0 + a * np.cos(t), z0 + np.where(z > 0, bu, bl) * z], -1)
 def bakkropp(kort=0.):
     f = lambda x: 540 + (x - 540) * (1 - kort / 106.)  # bare delen bak vingen kortes
-    return loft([ring(475, 30, 21, 18), ring(525, 37, 27.2, 23.3), ring(f(560), 40, 26.5, 23), ring(f(605), 37, 23.5, 20.5), ring(f(646), 31, 20.5, 17.8)])
+    return loft([ring(475, 30, 20.6, 17.6), ring(525, 37, 24, 20.4), ring(f(560), 40, 23.8, 20.3), ring(f(605), 37, 22.2, 19), ring(f(646), 31, 20.3, 17.6)])
 def ving(rot, tip, tc, plass, n=24):
     s = .5 * (1 - np.cos(np.linspace(0, np.pi, n))); R = []
     for xl, c, p in (rot, tip):

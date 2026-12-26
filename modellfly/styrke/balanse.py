@@ -5,7 +5,7 @@ R = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(R / "src"))
 def printet():
     import printdeler as p; W = json.loads((R / "styrke/vekt.json").read_text()); D, _ = p.lag(); return [(n, W[n][1], float(D[n].triangles_center[:, 0] @ D[n].area_faces / D[n].area)) for n in W if W[n][1]]
 CG = 358.
-IKKE = [("Karbonrør, pinner og støtstenger", 6, 455), ("Lim, tape og skruer", 6, 400), ("Vifte med motor", 14, 392), ("2 servoer til flapsene", 7, 438), ("Servo til halen", 3.5, 470), ("Mottaker og gyro", 13, 169), ("Kabler", 8, 225), ("Fjærer til sugelukene", .5, 340)]
+IKKE = [("Karbonrør, pinner og støtstenger", 6, 455), ("Lim, tape og skruer", 6, 400), ("Vifte med motor", 14, 392), ("2 servoer til flapsene", 7, 438), ("Servo til halen", 3.5, 470), ("Mottaker og gyro", 13, 169), ("Kabler", 8, 225)]
 STELL = [("Bein og hjul foran", 4, 215), ("Bein og hjul bak", 8, 385), ("Fester", 2, 330)]; TVC = [("Klaffer", 3.2, 668)]; BAT = {"500": (47, 58), "350": (31, 42)}
 def regn(stell=False, tvc=False, bat="500"):
     mb, lb = BAT[bat]

@@ -3,7 +3,7 @@ import sys, itertools, numpy as np, trimesh; from pathlib import Path
 R = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(R / "src")); import printdeler as p, vifte_mini as vm, geometry_mini as g
 D, X = p.lag(); Z = g.Z_AKSE; V = lambda a, b: float(p.I(a, b).volume) if np.all(a.bounds[0] < b.bounds[1]) and np.all(b.bounds[0] < a.bounds[1]) else 0.
 f = [(a, b, round(V(D[a], D[b]), 1)) for a, b in itertools.combinations(D, 2)]; print("deler mot deler over 5 mm3:", [q for q in f if q[2] > 5])
-H = {"batteri 500": g.boks(267, 0, 2.5, 58, 17, 30), "batteri 350": g.boks(237, 0, 0, 42, 21, 22), "regulator 500": g.boks(218, 0, -9, 30, 16, 7), "regulator 350": g.boks(172, 0, -9, 30, 16, 7), "gyro og mottaker": g.boks(169, 0, 5, 24, 16, 10), "servo h": g.boks(438, 47, 0, 20, 20, 8.5), "servo v": g.boks(438, -47, 0, 20, 20, 8.5), "halens servo": g.boks(470, 0, 22.9, 20, 18, 8.2),
+H = {"batteri 500": g.boks(267, 0, 2.5, 58, 17, 30), "batteri 350": g.boks(237, 0, 0, 42, 21, 22), "regulator 500": g.boks(218, 0, -9, 30, 16, 7), "regulator 350": g.boks(173, 0, -6.6, 30, 16, 7), "gyro og mottaker": g.boks(169, 0, 5, 24, 16, 10), "servo h": g.boks(438, 47, 0, 20, 20, 8.5), "servo v": g.boks(438, -47, 0, 20, 20, 8.5), "halens servo": g.boks(470, 0, 22.9, 20, 18, 8.2),
      "vingerør h": g.stang((452, 19, Z), (452, 191, Z), 2), "vingerør v": g.stang((452, -19, Z), (452, -191, Z), 2)}
 for k, m in vm.deler().items():
     if k != "trakt": H["vifte " + k] = m.copy().apply_translation((g.VIFTE_X, 0, Z))

@@ -17,16 +17,16 @@ kappe = [g.ror([(222, s * 36.5, -13.2, 15.2, 10.2), (228, s * 36.3, -13, 15.6, 1
 # side: åpning over nesekanten, som A-4 Skyhawk, med renne i skroget foran
 side = [g.ror([(226, s * 39, 20, 3, 2), (246, s * 36.5, 18, 10, 9), (262, s * 35, 17, 12, 11), (295, s * 27.5, 13.5, 12.3, 11.2), (335, s * 14.5, 5, 11.5, 13.5), (375, s * 6.5, Z, 10.5, 17)]) for s in (1, -1)]
 sidekappe = [g.ror([(262, s * 35, 17, 13, 12), (268, s * 34.8, 16.8, 13.4, 12.4), (295, s * 28, 13.5, 13.6, 12.4), (340, s * 16, 6, 13, 13), (380, s * 9, 1, 10, 10)]) for s in (1, -1)]
-def kile(ned=-41.):
+def kile(ned=-39., raa=False):
     """Utskiftbar landingskile: bred mot buken, smal nederst, skrå foran så den glir over gress."""
-    P = [(x, y, z) for x, b, z in ((150, 9, -16), (190, 11, -16), (380, 11, -16), (415, 7, -16), (196, 1.6, ned), (385, 1.6, ned), (155, 3, -25)) for y in (b, -b)]
-    return K(trimesh.convex.convex_hull(np.array(P, float)), hel)
+    P = [(x, y, z) for x, b, z in ((158, 6, -14), (195, 8.5, -14), (375, 8.5, -14), (405, 5, -14), (200, 1.5, ned), (380, 1.5, ned), (162, 2.5, -23)) for y in (b, -b)]
+    m = trimesh.convex.convex_hull(np.array(P, float)); return m if raa else K(m, hel)
 # F-35 / oval: like under nesekanten, skråstilt åpning, skarp ytterkant og avrundet innside (leppe 2 mm). Ingen sugeluker.
 FM = {"f35": np.array([(55., -.6), (48.5, -18.), (26., -18.), (31., -.6)]), "oval": None,
-      "f22": np.array([(66., -1.5), (50., -20.), (22.5, -20.), (48., -1.5)])}   # F-22: fri av kroppen med 3 mm spalte, vegger skrått innover
+      "f22": np.array([(69., -1.5), (51., -18.), (22., -18.), (47., -1.5)])}   # F-22: fri av kroppen med 3 mm spalte, vegger skrått innover
 def snitt(form, mer=0., skarp=False):
     """Tverrsnitt (y, z) i faste retninger; mer = utvidelse i mm, skarp = hjørner uten avrunding (utsiden av kappen)."""
-    c0 = np.array([46., -12.]) if form == "f22" else np.array([40.3, -9.6]); t = np.linspace(0, 2 * np.pi, 96, endpoint=False)
+    c0 = np.array([47., -10.5]) if form == "f22" else np.array([40.3, -9.6]); t = np.linspace(0, 2 * np.pi, 96, endpoint=False)
     if form in ("f35", "f22"):
         from shapely.geometry import Polygon, LineString
         h_ = np.arctan2(*(FM[form] - c0).T[::-1]) % (2 * np.pi); t = np.unique(np.r_[t, h_, (h_ + .02) % 6.2831, (h_ - .02) % 6.2831]); q = Polygon(FM[form]); q = q.buffer(mer, join_style=2) if skarp else q.buffer(-1.8).buffer(1.8 + mer, quad_segs=12)
@@ -34,7 +34,7 @@ def snitt(form, mer=0., skarp=False):
     else: a, b, v = 15. + mer, 9. + mer, np.radians(12); P = c0 + np.stack([a * np.cos(t) * np.cos(v) - b * np.sin(t) * np.sin(v), a * np.cos(t) * np.sin(v) + b * np.sin(t) * np.cos(v)], -1)
     return P, c0, t
 def leppe(P, form="f35"):
-    if form == "f22": return 236. + 1.05 * (P[:, 0] - (48 + (P[:, 1] + 1.5) * 25.5 / 18.5)) + .45 * (-1.5 - P[:, 1])   # leppen følger vingeforkanten
+    if form == "f22": return 236. + 1.05 * (P[:, 0] - (47 + (P[:, 1] + 1.5) * 25. / 16.5)) + .45 * (-1.5 - P[:, 1])   # leppen følger vingeforkanten
     return 246. + .45 * (-.6 - P[:, 1]) + .34 * (P[:, 0] - 28)   # x for åpningen: øvre, indre hjørne lengst fram
 def bane(form, s, ut=0., start=0.):
     """Ringer fra 5 mm bak leppen til viften; ut = veggtykkelse utenpå (kappen)."""
@@ -42,7 +42,8 @@ def bane(form, s, ut=0., start=0.):
     for w in (0., .12, .22, .32, .42, .52, .62, .72, .86, 1.):
         x = A0 + (375. - A0) * w; g_ = w * w * (3 - 2 * w); C = c0 + (np.array([6.5, Z]) - c0) * g_; E = np.stack([(10.5 + ut) * np.cos(t), (17. + ut) * np.sin(t)], -1); Q = (P0 - c0) * (1 - g_) + E * g_ + C; R.append(np.c_[x, s * Q[:, 0], Q[:, 1]])
     return R
-def kantkanal(form, s):
+def kantkanal(form, s, vegg=0.):
+    if vegg: m = g.loft(bane(form, s, vegg, start=8.)); m.fix_normals(); return m   # kanalen med vegg utenpå
     R = []; P0, c0, t = snitt(form)
     for u, mer in ((-26, None), (-14, -2.), (-3, 1.), (0, 2.), (.6, 1.25), (1.6, .5), (3., .08))[3 if form == 'f22' else 0:]:   # renne foran, så avrundet leppe; aldri gjennom nesekanten
         P = snitt(form, mer)[0] if mer is not None else c0 + (P0 - c0) * .45 + [-6, 4]; P[:, 1] = np.minimum(P[:, 1], -.35); R.append(np.c_[leppe(P0, form) + u, s * P[:, 0], P[:, 1]])

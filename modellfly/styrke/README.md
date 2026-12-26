@@ -7,3 +7,4 @@
 - `slice.py`: vekt og tid fra PrusaSlicer. `balanse.py`: tyngdepunkt og batteriplass. `passform.py`: overlapp mellom deler og innmat.
 
 Ikke regnet: utmatting, varme, limskjøter, fasthet mellom lagene, dynamisk krasj. Lineær knekking overvurderer virkelige tynne skall.
+- `innlop_plass.py`: totaltrykk ved ulike innløpsplasseringer (CFD med lukket innløp). `krasj.py a PQ`: neselast med innløp under og over.

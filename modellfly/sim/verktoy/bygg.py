@@ -3,7 +3,7 @@ import pickle, json, numpy as np, trimesh, math, hashlib
 from shapely.geometry import Polygon, MultiPolygon, Point; from shapely import prepared; from shapely.ops import unary_union
 from scipy.ndimage import map_coordinates, maximum_filter, gaussian_filter
 from PIL import Image, ImageDraw
-from bakke import flate, P, Nd, OX, OY, X0, Y0
+from bakke import flate, P, Nd, W as Veier, OX, OY, X0, Y0
 Z=np.load('hoyde.npz'); D,O=Z['D'],Z['O']; N=3240; bx,by=X0-OX,Y0-OY
 def pr(A,x,y): return map_coordinates(A,[N-.5-(np.asarray(y,float)-by),np.asarray(x,float)-bx-.5],order=1,mode='nearest')
 rng=np.random.default_rng(5); T={}   # flis -> lister
@@ -58,7 +58,8 @@ for p,hull,g in flate(lambda g:'building' in g and g.get('building')!='no' and g
     er=[k if Polygon(k).exterior.is_ccw else k[::-1] for k in kant]; par=.5 if flatt and ty!=4 else 0.
     for j,k in enumerate(er):
         V,Nn,UV,F=vegg(k if j==0 else k[::-1],base,(lambda x,y:e+par) if form!='sal' else eave,True)
-        if V: legg(fl_,np.array(V),np.array(Nn),np.array(UV),F,C,ty)
+        et_=3.25 if ty==0 else 2.85 if ty<=2 else 3.5; nE=int(np.clip((e+par-(.9 if ty==0 else .55))/et_+.12,0,15))
+        if V: legg(fl_,np.array(V),np.array(Nn),np.array(UV),F,C,ty+16*nE)   # hele etasjer kodes sammen med typen, så ingen vinduer kuttes av taket
     # tak, v-koordinat < 0 merker tak
     if form=='flatt': v,f=tri(poly); legg(fl_,np.c_[v,np.full(len(v),g0+e+.02)],np.tile([0,0,1],(len(v),1)),np.c_[v[:,0]%64,np.full(len(v),0)],f,tk,8+(0 if A<120 else 1))
     elif form in('sal','valmr'):
@@ -83,13 +84,55 @@ for p,hull,g in flate(lambda g:'building' in g and g.get('building')!='no' and g
             legg(fl_,t.reshape(-1,3),np.repeat(n,3,0),np.c_[(t.reshape(-1,3)[:,0]+t.reshape(-1,3)[:,1])%64,t.reshape(-1,3)[:,2]-g0],np.arange(len(t)*3).reshape(-1,3),tk,10)
     if g.get('name') : navn.append([g['name'],round(poly.centroid.x,1),round(poly.centroid.y,1),round(float(top),1)])
 print('bygg',len(FOT),ant,'hjørner',sum(q[5] for q in T.values()))
+# detaljer nær bakken: lykter, benker, flaggstenger, hekker, gjerder og murer fra OSM. Type 12 = glatt, 13 = hekk, 14 = netting, 15 = mur
+def boks(cx,cy,z0,z1,lx,ly,a,C,ty=12):
+    c_,s__=math.cos(a),math.sin(a); H=np.array([(-lx,-ly),(lx,-ly),(lx,ly),(-lx,ly)])/2; H=np.c_[cx+H[:,0]*c_-H[:,1]*s__,cy+H[:,0]*s__+H[:,1]*c_]; V=[];Nn=[];F=[]
+    for i in range(4):
+        p,q=H[i],H[(i+1)%4]; d=q-p; l=np.linalg.norm(d); m=len(V); V+=[(*p,z0),(*q,z0),(*q,z1),(*p,z1)]; Nn+=[(d[1]/l,-d[0]/l,0)]*4; F+=[(m,m+1,m+2),(m,m+2,m+3)]
+    m=len(V); V+=[(*p,z1) for p in H]; Nn+=[(0,0,1)]*4; F+=[(m,m+1,m+2),(m,m+2,m+3)]; V=np.array(V,float)
+    legg((int((cx-bx)//405),int((cy-by)//405),1),V,np.array(Nn,float),np.c_[(V[:,0]+V[:,1])%600,V[:,2]-z0],F,C,ty)
+def inne(x,y): return bx+4<x<bx+N-4 and by+4<y<by+N-4
+nd={}
+for i,(lo,la,t) in Nd.items():
+    if i not in P or not inne(*P[i]): continue
+    x,y=P[i]; k=t.get('highway') or t.get('man_made') or t.get('amenity') or t.get('leisure'); z=float(pr(D,[x],[y])[0]); a=(int(i)*37%628)/100
+    if k=='street_lamp': boks(x,y,z-.3,z+5.6,.13,.13,a,(86,90,92)); boks(x,y,z+5.6,z+5.75,.75,.26,a,(58,60,62))
+    elif k=='flagpole': boks(x,y,z-.3,z+8.5,.11,.11,a,(236,236,234))
+    elif k=='bench':
+        a=math.radians(90-float(t['direction'])) if t.get('direction','').isdigit() else a; boks(x,y,z+.40,z+.46,.45,1.6,a,(128,92,58)); boks(x-.2*math.cos(a),y-.2*math.sin(a),z+.52,z+.88,.05,1.6,a,(128,92,58)); [boks(x+q*-math.sin(a),y+q*math.cos(a),z-.1,z+.40,.4,.07,a,(52,54,56)) for q in(-.6,.6)]
+    elif k=='picnic_table': boks(x,y,z+.70,z+.76,.75,1.7,a,(140,104,68)); [boks(x+q*math.cos(a),y+q*math.sin(a),z+.42,z+.47,.26,1.7,a,(140,104,68)) for q in(-.68,.68)]; boks(x,y,z-.1,z+.70,.5,.1,a,(110,82,54))
+    elif k=='waste_basket': boks(x,y,z-.1,z+.85,.42,.42,a,(60,84,62))
+    else: continue
+    nd[k]=nd.get(k,0)+1
+def langs(k,h,b,C,ty,steg=5.):
+    for p,q in zip(k[:-1],k[1:]):
+        p,q=np.array(p),np.array(q); l=np.linalg.norm(q-p)
+        if l<.3: continue
+        m=max(1,round(l/steg)); a=math.atan2(*(q-p)[::-1])
+        for j in range(m):
+            u=p+(q-p)*(j/m); v=p+(q-p)*((j+1)/m)
+            if not inne(*u) or not inne(*v): continue
+            zu,zv=pr(D,[u[0],v[0]],[u[1],v[1]])
+            if ty==14:
+                n=np.array([-(q-p)[1],(q-p)[0]])/l; s0=(j/m)*l; V=np.array([(*u,zu),(*v,zv),(*v,zv+h),(*u,zu+h)]); legg((int((u[0]-bx)//405),int((u[1]-by)//405),1),V,np.tile([*n,0],(4,1)),np.array([(s0%300,0),(s0%300+l/m,0),(s0%300+l/m,h),(s0%300,h)]),[(0,1,2),(0,2,3)],C,14); boks(*u,zu-.2,zu+h+.04,.07,.07,a,(96,100,100))
+            else: c=(u+v)/2; boks(*c,min(zu,zv)-.3,max(zu,zv)+h,l/m+(.25 if ty==13 else .02),b,a,C,ty)
+for w,(n,g) in Veier.items():
+    k=[P[i] for i in n if i in P]; t=g.get('barrier'); h=g.get('height','').replace(' m','').replace(',','.'); h=float(h) if h.replace('.','').isdigit() else None
+    if len(k)<2 or g.get('location')=='underground': continue
+    if t=='hedge': langs(k,min(h or 1.4,3.),.8,(62,86,38),13,4.)
+    elif t=='fence': ('wood' in g.get('fence_type','') and langs(k,min(h or 1.1,2.5),.05,(150,132,108),12)) or 'wood' in g.get('fence_type','') or langs(k,min(h or 1.3,6.),0,(112,118,116),14)
+    elif t=='wall': langs(k,min(h or .8,3.),.35,(148,144,136),15)
+    else: continue
+    nd[t]=nd.get(t,0)+1
+print('detaljer',nd)
 B=b''; M=[]
-for (i,j),q in sorted(T.items()):
+for fl,q in sorted(T.items(),key=lambda a:(len(a[0]),a[0])):
+    i,j=fl[:2]
     V,Nn,UV,F,C=[np.concatenate(k) for k in q[:5]]; n=len(V); cx,cy=bx+i*405+202.5,by+j*405+202.5; z0=float(V[:,2].min()); assert np.abs(V[:,:2]-[cx,cy]).max()<655,(i,j)
     # orienter trekantene etter normalen
     t=V[F]; fn=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); sn=(fn*Nn[F[:,0]]).sum(1)<0; F[sn]=F[sn][:,::-1]
     a=np.zeros((n,4),np.int16); a[:,0]=np.round((V[:,0]-cx)*50); a[:,1]=np.round((V[:,2]-z0)*50); a[:,2]=np.round(-(V[:,1]-cy)*50); nn=np.zeros((n,4),np.int8); nn[:,0]=Nn[:,0]*127; nn[:,1]=Nn[:,2]*127; nn[:,2]=-Nn[:,1]*127; uv=np.round(UV*50).clip(-32768,32767).astype(np.int16); c=C.astype(np.uint8); f=F.astype(np.uint32)
-    M.append([round(cx,1),round(z0,3),round(-cy,1),n,f.size,len(B)]); B+=a.tobytes()+nn.tobytes()+uv.tobytes()+c.tobytes()+f.tobytes()
+    M.append([round(cx,1),round(z0,3),round(-cy,1),n,f.size,len(B),len(fl)-2]); B+=a.tobytes()+nn.tobytes()+uv.tobytes()+c.tobytes()+f.tobytes()
 open('bygg.bin','wb').write(B); json.dump(M,open('bygg.json','w')); print(len(B)/1e6,'MB',len(M),'fliser')
 # trær
 im=Image.new('L',(N,N),0); dr=ImageDraw.Draw(im); px=lambda k:[(x-bx,by+N-y) for x,y in k]

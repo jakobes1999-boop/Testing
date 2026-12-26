@@ -32,4 +32,6 @@ for fly, pre, mn, xr in (("korp", "k11d", "korp", .358), ("yf23", "yfd", "yf23",
     ut[fly] = dict(S=S, b=b, c=c, m=m["m"], I=[m["Iyy"], m["Izz"], m["Ixx"], m["Ixz"]], cg=m["cg"], tab=T, flap=ror("f15", 15, "flaps", "balanse"), hale=ror("h10", 10, "hale", "hale_ulik"), beta={k: [round(float(q[k]), 4) for q in y] for k in y[0]},
         demp={a: {k: round(v * (sk if a in ("p", "q") else 1), 4) for k, v in d[a].items()} for a in ("p", "q", "r")}, full=full)
     n = np.polyfit(T["CZ"][1:3], T["Cm"][1:3], 1)[0] if len(al) > 2 else 0; print(fly, "mangler CFD:", mangler or "ingenting", "| stabilitetsmargin %.1f %% = %.0f mm" % (n * 100, n * c * 1e3), "| CFD/VLM %.2f" % sk, "| full gass", full); ut[fly]["margin"] = round(float(n), 4)
+for f in ut.values():
+    if len(f['tab']['a']) < 3: f['tab'] = ut['korp']['tab']   # midlertidig til egen CFD er ferdig
 LAG.write_text(json.dumps(K, indent=0)); (R / "sim/data/aero.json").write_text(json.dumps(ut)); (R / "resultater/aero_sim.json").write_text(json.dumps(ut, indent=1))

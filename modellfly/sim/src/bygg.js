@@ -4,7 +4,7 @@ export function lagBygg(buf, meta, T) {
     vertexShader: `attribute vec2 uv2_; attribute vec4 farge; uniform vec3 uO; varying vec3 w,n; varying vec2 t; varying vec3 c; varying float ty; void main(){ w=position*.02+uO; n=normal; t=uv2_*.02; c=farge.rgb; ty=floor(farge.a*255.+.5); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`.replace('uniform vec3 uO;', '').replace('position*.02+uO', '(modelMatrix*vec4(position,1.)).xyz'),
     fragmentShader: LYS + `varying vec3 w,n; varying vec2 t; varying vec3 c; varying float ty; uniform sampler2D puss;
 float boks(vec2 p,vec2 b,vec2 a){ vec2 d=smoothstep(b+a,b-a,abs(p)); return d.x*d.y; }
-void main(){ vec3 N=normalize(n); vec3 alb=pow(c,vec3(2.2)); float rel=t.y; vec3 V=normalize(cameraPosition-w); float glass=0.,gl=0.; float av=length(w-cameraPosition);
+void main(){ vec3 N=normalize(n); vec3 alb=pow(c,vec3(2.2)); { float gm=dot(alb,vec3(.3,.6,.1)); alb=mix(vec3(gm),alb,mix(1.,.72,smoothstep(.35,.8,(max(alb.r,max(alb.g,alb.b))-min(alb.r,min(alb.g,alb.b)))/max(max(alb.r,max(alb.g,alb.b)),.01)))); } float rel=t.y; vec3 V=normalize(cameraPosition-w); float glass=0.,gl=0.; float av=length(w-cameraPosition);
  if(ty>7.5){ // tak
    if(ty>9.5){ float r=fract(t.y*3.6); float f=1.-smoothstep(25.,110.,av); alb*=.86+.22*stoy(vec2(t.x*3.,floor(t.y*3.6)))*f+.12*stoy(w.xz*.4); alb*=1.-.35*f*(1.-smoothstep(0.,.16,r)); }
    else alb*=.8+.35*stoy(w.xz*.35)+.1*stoy(w.xz*2.3);

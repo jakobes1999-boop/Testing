@@ -6,7 +6,7 @@ from geometry import naca_half, loft
 Z = 1.5; B2 = 220.; SW = np.radians(40.); T = np.tan(SW); X0, XB = 205., 614.   # vingens for- og bakkant krysser senterlinjen her
 TC, EDGE = .062, .6; VIFTE = 418.; XT = 624.; XEND = 672.                       # viftens forkant, dyseåpning, bakkroppens slutt
 FLAP = dict(y0=62., y1=196., chord=42.); HALE = dict(x_le=474., cr=176., ct=26., l=140., vinkel=40., y=31., z=6., dreie=.46)
-CG = 372.
+CG = 350.
 x_le = lambda y: X0 + np.abs(y) * T
 x_te = lambda y: XB - np.abs(y) * T
 KROPP = np.array([(0, .5), (8, 5.5), (25, 11.5), (55, 18.5), (95, 24.5), (140, 28.5), (190, 31), (233, 33.4)])
@@ -81,5 +81,18 @@ def bygg_drift(flaps=0., hale=0.):
     kan = [b("intersection", kanal(s), g.boks(XS / 2, 0, 0, XS, 300, 300)) for s in (1, -1)]; m = b("difference", b("union", ytre(flaps, par(hale)), kappe(1), kappe(-1), kile()), *kan); m = max(m.split(only_watertight=False), key=lambda q: abs(q.volume)); n, c = m.face_normals, m.triangles_center; lab = np.zeros(len(n), int)
     lab[(n[:, 0] < -.99) & (abs(c[:, 0] - XS) < .05)] = 1; lab[(n[:, 0] > .99) & (abs(c[:, 0] - XT) < .05) & (abs(c[:, 1]) < 23.3) & (abs(c[:, 2] - Z - 1.6) < 9.9)] = 2; assert m.is_watertight and m.body_count == 1, (m.is_watertight, m.body_count); return m, lab
 def skall(): return b("difference", b("union", ytre(haler=False), kappe(1), kappe(-1)), kanal(1), kanal(-1), stralerør())
+def flapkutt(sd, gap=0.):   # prisme bak hengsellinjen, mellom ytterendene av flaperonen
+    h = lambda y: x_te(np.array(y)) - FLAP["chord"] - gap; a, e = FLAP["y0"] - gap, FLAP["y1"] + gap; P = [(float(h(a)), a), (float(h(e)), e), (float(h(e)) + 90, e), (float(h(a)) + 90, a)]
+    return trimesh.convex.convex_hull(np.array([(x, sd * y, z) for x, y in P for z in (-60, 60)], float))
+def deler3d():   # delene hver for seg, til simulatoren og til vektregning
+    h = hoved(); D = {}; fl = {sd: b("intersection", h, flapkutt(sd)) for sd in (1, -1)}
+    s = b("difference", b("union", b("difference", h, renne()), b("difference", stralerør(1.2), g.boks(XT + 50, 0, 0, 100, 200, 200)), kappe(1), kappe(-1)), kanal(1), kanal(-1), stralerør(), flapkutt(1, .6), flapkutt(-1, .6)); s = max(s.split(only_watertight=False), key=lambda q: q.area)
+    return dict(skrog=s, flap_h=fl[1], flap_v=fl[-1], hale_h=hale(1, innover=2.), hale_v=hale(-1, innover=2.), kile=kile())
+def eksport(pk):
+    import vifte_mini as vm; D = deler3d(); cg = (CG, 1.5); s = D["skrog"]; kn = trimesh.util.concatenate([kanal(1), kanal(-1), stralerør()]); c = s.triangles_center; n = np.concatenate([trimesh.proximity.closest_point(kn, q)[1] for q in np.array_split(c, len(c) // 2500 + 1)])
+    i = (n < .06) & (c[:, 0] > 262); L = lambda x, y=0., z=1.5: [float(y), float(z - cg[1]), float(x - cg[0])]; P = [["skrog", "gra", pk(s.submesh([np.where(~i)[0]], append=True, repair=False), cg), None], ["kanal", "mork", pk(s.submesh([np.where(i)[0]], append=True, repair=False), cg), None]]; ym = (FLAP["y0"] + FLAP["y1"]) / 2; a = np.radians(HALE["vinkel"]); k = np.hypot(1, T)
+    for sd, nv in ((1, "h"), (-1, "v")): P.append(["flap_" + nv, "gul", pk(D["flap_" + nv], cg), L(x_te(ym) - FLAP["chord"], sd * ym, 0.), [1 / k, 0, -sd * T / k]]); q = akse(sd)[0]; P.append(["hale_" + nv, "gul", pk(D["hale_" + nv], cg), L(*q), [np.cos(a), sd * np.sin(a), 0]])
+    V = vm.deler(); fl = lambda m: m.copy().apply_translation((VIFTE, 0, Z)); cc = trimesh.util.concatenate; P.append(["kile", "mork", pk(D["kile"], cg), None]); P.append(["vifte", "mork", pk(cc([fl(V[k]) for k in ("hus", "halekon", "motor")]), cg), None]); P.append(["rotor", "metall", pk(cc([fl(V[k]) for k in ("rotor", "nesekon")]), cg), L(VIFTE + 10)])
+    return dict(navn="YF-23", deler=P, kam=[0, .044, (118 - CG) / 1e3], lengde=XEND, spenn=440)
 if __name__ == "__main__":
     print({k: round(float(v), 4) for k, v in planform().items()}); m, l = bygg_drift(); print("yf23", m.bounds.round(1).tolist(), "flate cm2", round(m.area / 100), {k: round(float(m.area_faces[l == k].sum())) for k in (0, 1, 2)}); s = skall(); print("skall", s.is_watertight, s.body_count, round(s.area / 100), "cm2"); u, w = halve(np.array([VIFTE, VIFTE + 24, 250, 300]), np.array([12., 12, 15, 15])); print("høyder ved vifte (y=12) og batteri (y=15)", u.round(1), w.round(1))

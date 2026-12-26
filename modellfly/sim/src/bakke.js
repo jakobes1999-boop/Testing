@@ -8,13 +8,17 @@ export const GRESS = /* glsl */`
 void gressfarge(vec2 p,out vec3 lang,out vec3 klipp){ float m1=stoy(p*.031),m2=stoy(p*.17+9.),m3=stoy(p*.9);
   vec3 a2=mix(texture2D(g2,p*.42).rgb,texture2D(g2,p*.093+.3).rgb,.45); vec3 a1=mix(texture2D(g1,p*.36).rgb,texture2D(g1,p*.071).rgb,.4);
   lang=mix(a2,a1*1.15,smoothstep(.25,.8,m1)*.65); lang=mix(lang,lang*vec3(1.22,1.08,.72),smoothstep(.55,.95,m2)*.55); lang*=.74+.42*m1+.12*(m3-.5);
-  vec3 k3=mix(texture2D(g3,p*.55).rgb,texture2D(g3,p*.11).rgb,.4); float str=smoothstep(-.12,.12,sin(p.x*.62+p.y*.23)); klipp=mix(k3*vec3(.92,.9,.95),a2,.32)*(.80+.10*str)*(.84+.3*m1); klipp=mix(klipp,klipp*vec3(1.2,1.03,.8),smoothstep(.6,1.,m2)*.4); lang*=vec3(.86,.80,.98); klipp*=vec3(.84,.78,.98); }
+  vec3 k3=mix(texture2D(g3,p*.55).rgb,texture2D(g3,p*.11).rgb,.4); float str=smoothstep(-.12,.12,sin(p.x*.62+p.y*.23)); klipp=mix(k3*vec3(.92,.9,.95),a2,.32)*(.80+.10*str)*(.84+.3*m1); klipp=mix(klipp,klipp*vec3(1.2,1.03,.8),smoothstep(.6,1.,m2)*.4); lang*=vec3(.86,.80,.98); klipp*=vec3(.84,.78,.98); lang=mix(vec3(dot(lang,vec3(.3,.6,.1))),lang,.86); klipp=mix(vec3(dot(klipp,vec3(.3,.6,.1))),klipp,.84); }
 `;
 function rutenett(h, x0, x1, z0, z1, d, hull) {
   const nx = Math.round((x1 - x0) / d) + 1, nz = Math.round((z1 - z0) / d) + 1, P = new Float32Array(nx * nz * 3), N = new Float32Array(nx * nz * 3), I = [];
   for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k += 3) { const x = x0 + i * d, z = z0 + j * d, s = d * .5; P[k] = x; P[k + 1] = h(x, z); P[k + 2] = z; const a = (h(x - s, z) - h(x + s, z)) / (2 * s), b = (h(x, z - s) - h(x, z + s)) / (2 * s), l = Math.hypot(a, 1, b); N[k] = a / l; N[k + 1] = 1 / l; N[k + 2] = b / l; }
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const x = x0 + (i + .5) * d, z = z0 + (j + .5) * d; if (hull && Math.abs(x) < hull && Math.abs(z) < hull) continue; const a = j * nx + i; I.push(a, a + nx, a + 1, a + 1, a + nx, a + nx + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1)); return g;
+}
+function del(g, d, mat, G) {   // samme punkter, egen trekantliste for hver rute
+  const P = g.attributes.position.array, I = g.index.array, R = new Map(); for (let i = 0; i < I.length; i += 3) { const k = I[i] * 3, n = Math.floor(P[k] / d) * 1000 + Math.floor(P[k + 2] / d); let L = R.get(n); if (!L) R.set(n, L = []); L.push(I[i], I[i + 1], I[i + 2]); }
+  for (const L of R.values()) { const q = new THREE.BufferGeometry(); q.setAttribute('position', g.attributes.position); q.setAttribute('normal', g.attributes.normal); q.setIndex(new THREE.BufferAttribute(new Uint32Array(L), 1)); const b = new THREE.Box3(), v = new THREE.Vector3(); for (let i = 0; i < L.length; i += 3) b.expandByPoint(v.fromArray(P, L[i] * 3)); b.expandByScalar(9); q.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); const m = new THREE.Mesh(q, mat); m.matrixAutoUpdate = false; G.add(m); }
 }
 export function lagBakke(h, m, T) {
   const mat = new THREE.ShaderMaterial({
@@ -40,8 +44,7 @@ void main(){
   if(vann>.01){ vec3 v=normalize(cameraPosition-w); vec3 vn=normalize(vec3((stoy(p*1.3+uTid*.5)-.5)*.12,1.,(stoy(p*1.3-uTid*.4+7.)-.5)*.12)); float f=.03+.97*pow(1.-max(dot(v,vn),0.),5.); vec3 r=reflect(-v,vn); vec3 him=mix(vec3(.75,.85,1.),vec3(.25,.45,.85),clamp(r.y*1.6,0.,1.))*1.3; vec3 va=mix(vec3(.05,.06,.035)*(L.x+.5),him*mix(.35,1.,L.y),f)+uSolF*pow(max(dot(r,uSol),0.),180.)*L.x; u=mix(u,va,vann); }
   gl_FragColor=vec4(dis(u,w),1.); ${SLUTT} }`
   });
-  const G = new THREE.Group(), a = new THREE.Mesh(rutenett(h, -410, 410, -410, 410, 2), mat), x0 = m.bx, z0 = -m.by - 3240, b = new THREE.Mesh(rutenett(h, x0, x0 + 3240, z0, z0 + 3240, 8, 404), mat);
-  b.position.y = 0; G.add(a, b); G.traverse(o => { o.matrixAutoUpdate = false; o.frustumCulled = false; }); return G;
+  const G = new THREE.Group(), x0 = m.bx, z0 = -m.by - 3240; del(rutenett(h, -410, 410, -410, 410, 2), 102.5, mat, G); del(rutenett(h, x0, x0 + 3240, z0, z0 + 3240, 8, 404), 405, mat, G); return G;
 }
 // hvite streker og mål på banene
 export function lagBaner(h, B) {

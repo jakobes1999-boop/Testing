@@ -23,4 +23,4 @@ T = [("", "KORP mini", "YF-23"), ("Vekt", f'{V["korp"]["m"] * 1e3:.0f} g', f'{V[
 for i, (n, u, v) in enumerate(T):
     if i: d.line((40, y, W - 40, y), fill=L, width=2)
     d.text((40, y + 11), n, font=F(27), fill=G); d.text((kx, y + 11), u, font=F(28, True), fill=I if i else O, anchor="ra"); d.text((yx, y + 11), v, font=F(28, True), fill=I if i else Y, anchor="ra"); y += 56
-d.line((40, y, W - 40, y), fill=L, width=2); d.multiline_text((40, y + 14), "Beregnet, ikke målt. YF-23-tallene er foreløpige til resten av\nvindtunnelen er ferdig, og vekten er et anslag.", font=F(23), fill=G, spacing=6); im.crop((0, 0, W, y + 88)).save(ut, quality=90); print(y + 88)
+d.line((40, y, W - 40, y), fill=L, width=2); d.multiline_text((40, y + 14), "Beregnet, ikke målt. Vekten på YF-23 er et anslag.", font=F(23), fill=G, spacing=6); im.crop((0, 0, W, y + 88)).save(ut, quality=90); print(y + 88)

@@ -25,3 +25,11 @@ Flyet veier 220 g ferdig med 350 mAh og starttralle, 233 g med fast understell. 
 Viften (rotor og hus) printes selv. 35 mm, se `stl/vifte/` og `src/vifte_mini.py`. Beregnet: ca. 135 g skyvekraft ved 57 W på 3S. Mål motoren før print: 14,2 x 12,5 mm er antatt. Må måles på benk.
 
 **Ikke bruk Polymaker LW-PLA.** Den er forhåndsskummet og veier 0,9 g/cm³ i følge databladet, mot ca. 0,54 for colorFabb ved 250 °C og 45 % flyt. Printede deler: `stl/print/`, vekter i `styrke/vekt.json`.
+
+## Rettelser etter realismesjekken
+
+- **Mottaker:** ER4 har bare 4 utganger (gass, balanseror, høyderor og enten sideror eller gyrobryter). Med flaps og bryter til gyroen trengs flere, for eksempel [ER8 hos RC Mester](https://rcmester.no/search?q=radiomaster), 595 kr. Lagerstatus er ikke sjekket.
+- **Gyro:** FC151 har egne innstillinger for V-hale og flaperoner ([bruksanvisning](https://shop.jaspermodellbau.de/WebRoot/Store20/Shops/62039107/MediaGallery/anleitung/9721091_FC151_Manual-en.pdf)). Uten bryter står den alltid i modusen som retter opp flyet. Mål: 36,1 x 27,5 x 12 mm.
+- **Servoer:** KORP trenger 3, YF-23 trenger 4. RCModeller oppgir 26 x 20 x 8 mm og 3,9 g. Lommene i KORP er 20,5 mm lange nå og må tilpasses servoen du kjøper.
+- **Motor:** høyde og diameter er ikke oppgitt av produsenten. Tegnet for 14,2 mm, en forhandler oppgir 15,2 x 16 mm. Mål før viften printes.
+- **Priser:** sjekk om Elefun-prisene er med mva.

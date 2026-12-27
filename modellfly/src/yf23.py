@@ -86,10 +86,11 @@ def skall(): return b("difference", b("union", ytre(haler=False), kappe(1), kapp
 def flapkutt(sd, gap=0.):   # prisme bak hengsellinjen, mellom ytterendene av flaperonen
     h = lambda y: x_te(np.array(y)) - FLAP["chord"] - gap; a, e = FLAP["y0"] - gap, FLAP["y1"] + gap; P = [(float(h(a)), a), (float(h(e)), e), (float(h(e)) + 90, e), (float(h(a)) + 90, a)]
     return trimesh.convex.convex_hull(np.array([(x, sd * y, z) for x, y in P for z in (-60, 60)], float))
+def _fri(sd): import yf23_plass as pl; h = pl.fri_hale(sd); return max(h.split(only_watertight=False), key=lambda m: abs(m.volume))   # rot som går fri i +-20 grader
 def deler3d():   # delene hver for seg, til simulatoren og til vektregning
     h = hoved(); D = {}; fl = {sd: b("intersection", h, flapkutt(sd)) for sd in (1, -1)}
     s = b("difference", b("union", b("difference", h, renne()), b("difference", stralerør(1.2), g.boks(XT + 50, 0, 0, 100, 200, 200)), kappe(1), kappe(-1)), kanal(1), kanal(-1), stralerør(), flapkutt(1, .6), flapkutt(-1, .6)); s = max(s.split(only_watertight=False), key=lambda q: q.area)
-    return dict(skrog=s, flap_h=fl[1], flap_v=fl[-1], hale_h=hale(1, innover=2.), hale_v=hale(-1, innover=2.), kile=kile())
+    return dict(skrog=s, flap_h=fl[1], flap_v=fl[-1], hale_h=_fri(1), hale_v=_fri(-1), kile=kile())
 def eksport(pk):
     import vifte_mini as vm; D = deler3d(); cg = (CG, 1.5); s = D["skrog"]; kn = trimesh.util.concatenate([kanal(1), kanal(-1), stralerør()]); c = s.triangles_center; n = np.concatenate([trimesh.proximity.closest_point(kn, q)[1] for q in np.array_split(c, len(c) // 2500 + 1)])
     i = (n < .06) & (c[:, 0] > 262 + DV); L = lambda x, y=0., z=1.5: [float(y), float(z - cg[1]), float(x - cg[0])]; P = [["skrog", "gra", pk(s.submesh([np.where(~i)[0]], append=True, repair=False), cg), None], ["kanal", "mork", pk(s.submesh([np.where(i)[0]], append=True, repair=False), cg), None]]; ym = (FLAP["y0"] + FLAP["y1"]) / 2; a = np.radians(HALE["vinkel"]); k = np.hypot(1, T)

@@ -1,5 +1,5 @@
 // node test_fysikk.js : sjekker fysikken mot kjente svar
-const { buildSync } = require('esbuild'), fs = require('fs'), path = require('path'); buildSync({ entryPoints: [path.join(__dirname, 'src/fysikk.js')], bundle: true, format: 'cjs', platform: 'node', outfile: '/tmp/fysikk_test.cjs' }); const F = require('/tmp/fysikk_test.cjs'), A = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/aero.json')));
+const { buildSync } = require('esbuild'), fs = require('fs'), path = require('path'); buildSync({ entryPoints: [path.join(__dirname, 'src/fysikk.js')], bundle: true, format: 'cjs', platform: 'node', outfile: '/tmp/fysikk_' + process.pid + '.cjs' }); const F = require('/tmp/fysikk_' + process.pid + '.cjs'), A = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/aero.json')));
 const flat = { h: () => 0, vind: null, hinder: null, rull: () => .09, frik: () => 1 }, dt = 1 / 600; const S = (o = {}) => ({ roll: 0, stig: 0, gir: 0, gass: 0, klaff: 0, trim: 0, ...o });
 for (const n of process.argv[2] ? [process.argv[2]] : ['korp', 'yf23']) { if (A[n].tab.a.length < 3) { console.log(n, 'mangler CFD'); continue; }
   const a = A[n], K = F.kropp(n, a.cg), ny = (y = 60, V = 12, g = 1, m = flat) => { const f = new F.Fly(a, K, m); f.gyro = g; f.plasser([0, y, 0], 0, V); return f; }; let f = ny();

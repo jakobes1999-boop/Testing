@@ -6,6 +6,9 @@ export const rotInv = (q, v) => rot([-q[0], -q[1], -q[2], q[3]], v);
 const kryss = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 export const VIFTE = { A: 735e-6, P: 57, V: 11.1, T0: 1.315, tau: .16, mAh: 350, ri: .075 };   // dyseareal, effekt og statisk skyv (134 g) fra vifteberegningen
 VIFTE.Ve0 = Math.sqrt(VIFTE.T0 / RHO / VIFTE.A);
+export function medYtelse(a, ytelse) {   // «svak»: 115 g skyv, 7 % tyngre og mer motstand, slik små printede vifter og fly ofte blir
+  const sv = ytelse == 'svak', km = sv ? 1.07 : 1; VIFTE.T0 = sv ? 1.128 : 1.315; VIFTE.Ve0 = Math.sqrt(VIFTE.T0 / RHO / VIFTE.A); return sv ? { ...a, m: a.m * km, I: a.I.map(x => x * km), tab: { ...a.tab, CX: a.tab.CX.map((x, i) => x - .006 * Math.cos(a.tab.a[i] / R2D)) } } : a;
+}
 export const strale = (n, V) => { let v = VIFTE.Ve0 * n + 1; const c = (VIFTE.Ve0 * n) ** 3; for (let i = 0; i < 6; i++) v -= (v * v * v - v * V * V - c) / (3 * v * v - V * V + 1e-6); return v > V ? v : V; };   // strålefart ved turtall n og flyfart V, konstant effekt
 const OCV = [[0, 9.6], [.05, 10.5], [.12, 10.95], [.3, 11.25], [.5, 11.45], [.7, 11.8], [.9, 12.3], [1, 12.6]];
 const ocv = s => { for (let i = 1; i < OCV.length; i++) if (s <= OCV[i][0]) return bland(OCV[i - 1][1], OCV[i][1], (s - OCV[i - 1][0]) / (OCV[i][0] - OCV[i - 1][0])); return 12.6; };
@@ -32,11 +35,11 @@ export class Fly {
   get vinkler() { const f = rot(this.q, [0, 0, -1]), u = rot(this.q, [0, 1, 0]), r = rot(this.q, [1, 0, 0]); return { stig: Math.asin(klem(f[1], -1, 1)) * R2D, krenk: Math.atan2(-r[1], u[1]) * R2D, kurs: (Math.atan2(f[0], -f[2]) * R2D + 360) % 360 }; }
   styr(dt, s) {   // spaker -> ror. Gyroen demper rotasjon, nybegynnermodus retter opp flyet
     const a = this.a, p = -this.o[2] * R2D, q = this.o[0] * R2D, r = -this.o[1] * R2D, V = Math.max(this.tas, 5), kv = klem(121 / (V * V), .35, 1.6), W = this.vinkler, ex = x => x * (.62 + .38 * x * x); let roll = 0, stig = 0, gir = ex(s.gir || 0) * 14;
-    const F = this.maks || { roll: 13, stig: 14 };
+    const F = this.k.utslag || { roll: 13, stig: 14 };
     if (this.gyro == 2) { const kt = ex(s.roll) * 50, st = ex(s.stig) * 24 + (this.gasset ? 0 : 0), kr = klem(W.krenk, -80, 80); let e = kt - W.krenk; if (e > 180) e -= 360; if (e < -180) e += 360; roll = klem(e * .30, -14, 14) - p * .055; const cb = Math.max(Math.cos(kr / R2D), .5); stig = klem((st + 2.5 - W.stig) * .42, -13, 13) - (q - Math.min(9.81 / V * R2D * Math.sin(Math.abs(kr) / R2D) * Math.tan(Math.abs(kr) / R2D), 60)) * .055 + (1 / cb - 1) * 5; if (Math.abs(W.krenk) > 100) stig *= .15; gir += -r * .02; }
     else { roll = ex(s.roll) * F.roll; stig = ex(s.stig) * F.stig; if (this.gyro == 1) { roll -= p * .032 * kv; stig -= (q) * .045 * kv; gir -= (r) * .03 * kv; } }
     this.klaff += klem((s.klaff || 0) * 12 - this.klaff, -14 * dt, 14 * dt); const h0 = this.trimgr + (s.trim || 0) + stig + this.klaff * (this.klaffMix ?? .35); const mal = { fh: klem(this.klaff - roll, -28, 28), fv: klem(this.klaff + roll, -28, 28), hh: h0, hv: h0 };
-    if (this.k.vhale) { mal.hh = h0 + gir - roll * .25; mal.hv = h0 - gir + roll * .25; } mal.hh = klem(mal.hh, -26, 30); mal.hv = klem(mal.hv, -26, 30);
+    if (this.k.vhale) { mal.hh = h0 - gir * .6; mal.hv = h0 + gir * .6; } const hl = this.k.halemaks || [-26, 30]; mal.hh = klem(mal.hh, hl[0], hl[1]); mal.hv = klem(mal.hv, hl[0], hl[1]);
     const st = this.volt > 5 ? 520 * dt : 0; for (const k in mal) this.ror[k] += klem((mal[k] - this.ror[k]) * klem(dt / .018, 0, 1), -st, st);
   }
   luft(va, agl, pg) {   // va: fart gjennom lufta i flyakser. Gir kraft og moment i flyakser
@@ -90,7 +93,7 @@ export class Fly {
 // kontaktpunkter i m fra tyngdepunktet: x styrbord, y opp, z bakover
 export function kropp(navn, cg) {
   const K = navn == 'korp' ? { b: [[200, 0, -39, 'kile'], [380, 0, -39, 'kile'], [47, 0, 0, 'nese'], [482, 219, 0, 'tupp'], [545, 219, 0, 'tupp'], [700, 150, 1, 'hale'], [676, 0, -16, 'bak'], [238, 51, -20, 'inntak'], [610, 97, 88, 'finne'], [172, 0, 31, 'bak'], [460, 0, 28, 'bak']], hj: [235, 450, 80], inn: [250, -10.5], dyse: 1.5, vhale: false, xcp: .16 }
-    : { b: [[245, 0, -37, 'kile'], [420, 0, -37, 'kile'], [2, 0, 0, 'nese'], [427, 219, 0, 'tupp'], [463, 219, 1, 'tupp'], [704, 28, -4, 'bak'], [297, 52, -20, 'inntak'], [636, 152, 107, 'finne'], [660, 152, 107, 'finne'], [128, 0, 29, 'bak'], [470, 0, 24, 'bak']], hj: [250, 455, 80], inn: [307, -11], dyse: 3.1, vhale: true, xcp: .15 };
+    : { b: [[245, 0, -37, 'kile'], [420, 0, -37, 'kile'], [2, 0, 0, 'nese'], [427, 219, 0, 'tupp'], [463, 219, 1, 'tupp'], [704, 28, -4, 'bak'], [297, 52, -20, 'inntak'], [636, 152, 107, 'finne'], [660, 152, 107, 'finne'], [128, 0, 29, 'bak'], [470, 0, 24, 'bak']], hj: [250, 455, 80], inn: [307, -11], dyse: 3.1, vhale: true, halemaks: [-20, 20], utslag: { roll: 10, stig: 8 }, xcp: .15 };
   const f = (x, y, z) => [y / 1000, z / 1000 - cg[2], x / 1000 - cg[0]], P = []; for (const [x, y, z, t] of K.b) for (const s of y ? [1, -1] : [1]) P.push({ p: f(x, s * y, z), t, mu: t == 'kile' ? .38 : .5 });
-  const hjul = []; for (const x of [K.hj[0], K.hj[1]]) for (const s of [1, -1]) hjul.push({ p: f(x, s * K.hj[2], x == K.hj[0] ? -83 : -60), hjul: true, t: 'hjul' }); return { punkt: P, hjul, inntak: [f(K.inn[0], 0, K.inn[1])], dyse: f(660, 0, K.dyse), vhale: K.vhale, xcp: K.xcp, stiv: 900, demp: 4.5 };
+  const hjul = []; for (const x of [K.hj[0], K.hj[1]]) for (const s of [1, -1]) hjul.push({ p: f(x, s * K.hj[2], x == K.hj[0] ? -83 : -60), hjul: true, t: 'hjul' }); return { punkt: P, hjul, inntak: [f(K.inn[0], 0, K.inn[1])], dyse: f(660, 0, K.dyse), vhale: K.vhale, halemaks: K.halemaks, utslag: K.utslag, xcp: K.xcp, stiv: 900, demp: 4.5 };
 }

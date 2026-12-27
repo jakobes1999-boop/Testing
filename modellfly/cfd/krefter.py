@@ -1,7 +1,7 @@
 """Krefter med viften i drift. Skiller viftens skyv (bruttostråle minus innbremsing av inntaksluft) fra luftkreftene på flyet.
 python krefter.py <case> ... -> CL, CD, Cm om XREF, og for halv modell sidekraft og moment fra den ene siden (til ror)."""
 import sys, re, json, numpy as np; from pathlib import Path; from functools import lru_cache
-from run_cfd import d, luft, fart, SK
+from run_cfd import d, luft, fart, SK, seig
 from forces import body, scal, vec, field
 XREF = {"k": .358, "y": .372, "s": .585 * .7}; INN = {"k": (.250, .047, -.0105), "y": (.272, .047, -.011), "s": (.7 * .53, .7 * .148, 0.)}; INN2 = (.307, .047, -.011)   # yf2: inntaket flyttet bakover
 def ref(n):
@@ -27,19 +27,19 @@ def rand(p, nv, nf):
     t = p.read_text(); t = t[t.index("boundaryField"):]; t = t[re.search(r"\b%s\b" % nv, t).start():]; t = t[:t.index("}")]; m = re.search(r"value\s+nonuniform List<scalar>\s*(\d+)\s*\(", t); return np.array(t[m.end():t.index(")", m.end())].split(), float) if m else np.zeros(nf)
 def krefter(case, tm):
     case = Path(case); V = fart(case.name); al = np.radians(float(re.search(r"_a([-\d.]+)$", case.name)[1])); G = geom(str((case / "constant/polyMesh").resolve())); T = case / str(tm); P = ref(case.name); p_ = field(T / "p", 1)[:, 0]; U_ = field(T / "U", 3)
-    ym = re.search(r"y(\d+)_a", case.name); xr = np.array([XREF[case.name[0]], 0, .0015]); F = np.zeros(3); M = np.zeros(3); drift = "sug" in G; gass = luft(case.name); Fv_ = 0.; Q = 0.
+    ym = re.search(r"y(\d+)_a", case.name); xr = np.array([XREF[case.name[0]], 0, .0015]); F = np.zeros(3); M = np.zeros(3); drift = "sug" in G; gass = luft(case.name); Fv_ = 0.; Q = Qd = 0.
     be = np.radians(float(ym[1])) if ym else 0.; R = np.array([[np.cos(be), -np.sin(be), 0], [np.sin(be), np.cos(be), 0], [0, 0, 1.]])   # nettet er dreid -beta om z i (0,345, 0); R fører til flyakser
     x0 = np.array([.345, 0, 0]); ak = lambda q: (q - x0) @ R.T + x0
     for nv, (sf, nf, C, A, oc, cc) in G.items():
         p = p_[oc]; a = np.linalg.norm(A, axis=1); n = A / a[:, None]; f = p[:, None] * A
         if nv in ("sug", "dyse"):
-            u = np.array([gass[nv == "dyse"], 0, 0]); f = f + u[None] * (A @ u)[:, None]; Q += float((A @ u).sum()) if nv == "sug" else 0
+            u = np.array([gass[nv == "dyse"], 0, 0]); f = f + u[None] * (A @ u)[:, None]; Q += float((A @ u).sum()) if nv == "sug" else 0; Qd -= float((A @ u).sum()) if nv == "dyse" else 0   # luft inn og ut hver for seg: jetstrålen regnes kald og har mer luft enn inntaket
         else:
-            U = U_[oc]; nut = rand(T / "nut", nv, nf); h = np.abs(((C - cc) * n).sum(1)); Ut = U - (U * n).sum(1)[:, None] * n; fv = (d.NU + nut)[:, None] * Ut / h[:, None] * a[:, None]; f = f + fv; Fv_ += fv.sum(0)
+            U = U_[oc]; nut = rand(T / "nut", nv, nf); h = np.abs(((C - cc) * n).sum(1)); Ut = U - (U * n).sum(1)[:, None] * n; fv = (seig(case.name) + nut)[:, None] * Ut / h[:, None] * a[:, None]; f = f + fv; Fv_ += fv.sum(0)
         F += f.sum(0); M += np.cross(C - (np.linalg.inv(R) @ (xr - x0) + x0), f).sum(0)
     F = R @ F; M = R @ M; hv = 1 if ym else 2; q = .5 * V**2 * P["S"] / hv; vf = R @ np.array([np.cos(al), 0, np.sin(al)])
     if drift:   # trekk ut stråle og innbremsing: Q er volumstrøm gjennom inntakene i modellen
-        Gd = G["dyse"]; ad = np.abs(Gd[3][:, 0]).sum(); cd = (Gd[2] * np.abs(Gd[3][:, :1])).sum(0) / ad; cd = ak(cd) if ym else cd * [1, 0, 1]; Vj = gass[1]; Fj = np.array([-Q * Vj, 0, 0]) if not ym else -Q * Vj * (R @ [1, 0, 0])
+        Gd = G["dyse"]; ad = np.abs(Gd[3][:, 0]).sum(); cd = (Gd[2] * np.abs(Gd[3][:, :1])).sum(0) / ad; cd = ak(cd) if ym else cd * [1, 0, 1]; Vj = gass[1]; Fj = np.array([-Qd * Vj, 0, 0]) if not ym else -Qd * Vj * (R @ [1, 0, 0])
         Fr = Q * V * vf; ip = np.array(INN2 if case.name.startswith('yf2') else INN[case.name[0]]) * ([1, 0, 1] if ym else [1, 1, 1]); F = F - Fj - Fr; M = M - np.cross(cd - xr, Fj) - np.cross(ip - xr, Fr)
     L = np.array([-np.sin(al), 0, np.cos(al)]); D = np.array([np.cos(al) * np.cos(be), vf[1], np.sin(al)]); S = lambda v: round(float(v), 5)
     r = dict(CL=S(F @ L / q), CD=S(F @ D / q), CX=S(F[0] / q), CZ=S(F[2] / q), Cm=S(M[1] / q / P["MAC"]), CDv=S(R @ Fv_ @ D / q))

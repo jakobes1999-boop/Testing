@@ -33,10 +33,14 @@ Uten denne drar flyet nesen opp når farten øker. Legg den i senderen som en ku
 
 | Gass | 0 % | 20 % | 40 % | 60 % | 80 % | 100 % |
 |---|---|---|---|---|---|---|
-| KORP mini, egen vifte | +2,5 | +2,0 | +1,4 | +0,7 | −0,7 | −1,2 |
-| KORP mini, kjøpt vifte | +2,9 | +2,4 | +1,7 | +1,0 | −0,5 | −1,1 |
-| YF-23, egen vifte | +2,3 | +2,2 | +1,8 | +1,3 | −0,2 | −1,1 |
-| YF-23, kjøpt vifte | +2,3 | +2,2 | +1,8 | +1,3 | −0,1 | −1,1 |
+| KORP mini, egen vifte | +1,5 | +1,2 | +0,8 | +0,3 | −0,7 | −1,2 |
+| KORP mini, kjøpt vifte | +1,8 | +1,5 | +1,0 | +0,5 | −0,5 | −1,1 |
+| YF-23, egen vifte | +0,9 | +0,9 | +0,6 | +0,3 | −0,2 | −1,1 |
+| YF-23, kjøpt vifte | +0,9 | +0,8 | +0,6 | +0,3 | −0,1 | −1,0 |
+
+Verdiene ved lav gass er stilt inn for en rask glideflukt, 34 km/t for KORP og 42 km/t for YF-23. Med mer høyderor ved lav gass kan YF-23 synke ned i en steiling som den ikke kommer ut av selv.
+
+**Steiler flyet: slipp spaken eller skyv nesen ned, og gi gass.** Å dra nesen opp gjør det verre.
 
 Sett «slow» til rundt 1,2 sekunder opp og ned på miksen, slik at halen følger farten og ikke gasspaken.
 

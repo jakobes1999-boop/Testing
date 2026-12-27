@@ -7,12 +7,15 @@ function glatte(g, ang) {   // arealvektede normaler med skarpe kanter over gren
   const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.BufferAttribute(Q, 3)); r.setAttribute('normal', new THREE.BufferAttribute(N, 3)); return r;
 }
 export function lagFly(F, env) {   // 1 enhet = 1 meter
-  const G = new THREE.Group(), led = {}, mm = (c, r, m, k = 0) => new THREE.MeshPhysicalMaterial({ color: c, roughness: r, metalness: m, envMap: env, envMapIntensity: 1., clearcoat: k, clearcoatRoughness: .35, side: 2 });
-  const M = { lys: mm(0x9aa4ad, .5, .0, .25), aksent: mm(0xd8481c, .5, 0, .25), mork: mm(0x1b1d20, .6, .1), metall: mm(0x9a9da2, .35, .7), gra: mm(0x59626b, .55, 0, .2), gul: mm(0xe6a413, .5, 0, .25), blaa: mm(0x1a1d24, .46, .1, .3), blaa2: mm(0x23272f, .5, .1, .2), titan: mm(0x6f6a64, .4, .55), gummi: mm(0x141415, .85, 0), glass: mm(0x05080c, .06, .2, 1) };
+  const sk = F.skala || 1, G = new THREE.Group(), led = {}, mm = (c, r, m, k = 0) => new THREE.MeshPhysicalMaterial({ color: c, roughness: r, metalness: m, envMap: env, envMapIntensity: 1., clearcoat: k, clearcoatRoughness: .35, side: 2 });
+  const M = { lys: mm(0x9aa4ad, .5, .0, .25), aksent: mm(0xd8481c, .5, 0, .25), mork: mm(0x1b1d20, .6, .1), metall: mm(0x9a9da2, .35, .7), gra: mm(0x59626b, .55, 0, .2), gul: mm(0xe6a413, .5, 0, .25), blaa: mm(0x1a1d24, .46, .1, .3), blaa2: mm(0x23272f, .5, .1, .2), titan: mm(0x6f6a64, .4, .55), gummi: mm(0x141415, .85, 0), glass: mm(0x05080c, .06, .2, 1), kull: mm(0x2c3036, .5, .05, .3), glo: new THREE.MeshBasicMaterial({ color: 0x401000, side: 2 }) };
   for (const [n, ma, [v, f], led_, ax, mor] of F.deler) {
-    const p = new Int16Array(b64(v)), P = new Float32Array(p.length); for (let i = 0; i < p.length; i++) P[i] = p[i] / 40000; if (led_) for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) P[i + k] -= led_[k] / 1000;
+    const p = new Int16Array(b64(v)), P = new Float32Array(p.length); for (let i = 0; i < p.length; i++) P[i] = p[i] / 40000 * sk; if (led_) for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) P[i + k] -= led_[k] / 1000 * sk;
     let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b64(f)), 1)); g = glatte(g, .75); const m = new THREE.Mesh(g, M[ma]); m.castShadow = true; m.receiveShadow = true;
-    const h = new THREE.Group(); if (led_) h.position.set(...led_.map(q => q / 1000)); h.add(m); if (mor) { h.position.set(0, 0, 0); led[mor].add(h); } else G.add(h); led[n] = h; h.userData.mor = h.parent; h.userData.akse = new THREE.Vector3(...(ax || [1, 0, 0]));
+    const h = new THREE.Group(); if (led_) h.position.set(...led_.map(q => q / 1000 * sk)); h.add(m); if (mor) { h.position.set(0, 0, 0); led[mor].add(h); } else G.add(h); led[n] = h; h.userData.mor = h.parent; h.userData.akse = new THREE.Vector3(...(ax || [1, 0, 0]));
   }
-  return { G, led, M };
+  const eks = (F.dyser || []).map(d => {   // varm eksos: et svakt, varmt skjær bak dysen
+    const n = 14, L = .22 * sk, g = new THREE.CylinderGeometry(.006 * sk, .02 * sk, L, 20, n, true), c = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < g.attributes.position.count; i++) { const t = .5 - g.attributes.position.getY(i) / L, f = (1 - t) ** 2 * (1 - Math.exp(-t * 9)); c.set([f, f * .62, f * .36], i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.translate(0, -L / 2, 0); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: 2 })); m.position.set(...d.map(q => q / 1000 * sk)); m.userData.lag = 2; G.add(m); return m; });
+  return { G, led, M, eks, sk, L: (F.lengde || 700) / 1000 * sk };
 }

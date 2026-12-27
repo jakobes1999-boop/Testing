@@ -7,9 +7,11 @@ import design_mini as d; d.NU, d.RHO = 1.46e-5, 1.225
 os.environ.setdefault("WM_PROJECT_DIR", "/usr/share/openfoam")
 V = 8.0; XCG = 0.345
 # m/s i avsug og dyse: marsj (0,0147 m3/s) og full gass (0,028 m3/s), samme luftmengde inn og ut
-fart = lambda n: 25. if n[0] == "s" else V   # Blackbird regnes i 0,7 skala og høyere fart, så strømningen ligner 1 m fly i ca. 63 km/t
+JET = lambda n: "dj" in n   # jetutgavene 2.0: samme nett, men 80 m/s og seighet skalert så strømningen svarer til 1,8 m Blackbird og 2,5 ganger så stor YF-23
+fart = lambda n: 80. if JET(n) else 25. if n[0] == "s" else V   # Blackbird regnes i 0,7 skala og høyere fart, så strømningen ligner 1 m fly i ca. 63 km/t
 SK = lambda n: .7e-3 if n[0] == "s" else 1e-3
-luft = lambda n: ((43.1, 37.9), (59.2, 52.0))["full" in n] if n[0] == "s" else ((11.2, 18.1), (12.3, 15.4), (21.3, 34.4), (23.4, 29.2))[2 * ("full" in n) + (n[0] == "y")]
+seig = lambda n: 1.46e-5 * ((.7 / 1.8 if n[0] == "s" else 1 / 2.5) if JET(n) else 1)
+luft = lambda n: ((36., 78.), (31., 98.))[n[0] == "y"] if JET(n) else ((43.1, 37.9), (59.2, 52.0))["full" in n] if n[0] == "s" else ((11.2, 18.1), (12.3, 15.4), (21.3, 34.4), (23.4, 29.2))[2 * ("full" in n) + (n[0] == "y")]
 DRIFT = lambda n: re.match(r"(k11|yf\d*|sr\d*)d", n)
 def soner(c, m, lab, name, lev, ym):
     """Skriver STL med navngitte soner: skrog, innt (inntak og kile, finere nett), sug og dyse. m er i meter."""
@@ -73,7 +75,7 @@ mergeTolerance 1e-6;""")
 def solve(root, name, al, it):
     V = fart(name); c = root / f"{name}_a{al:g}"; shutil.rmtree(c, ignore_errors=True); (c / "constant").mkdir(parents=True)
     (c / "constant/polyMesh").symlink_to(root / f"mesh_{name}/constant/polyMesh")
-    a = np.radians(al); u = f"({V*np.cos(a):.6f} 0 {V*np.sin(a):.6f})"; k = 1.5 * (0.003 * V) ** 2; om = k / (5 * d.NU)
+    a = np.radians(al); u = f"({V*np.cos(a):.6f} 0 {V*np.sin(a):.6f})"; k = 1.5 * (0.003 * V) ** 2; om = k / (5 * seig(name))
     drift = DRIFT(name); gass = luft(name)
     vegg = lambda wall, sug, dyse: ("fly{%s}" % wall) if not drift else "skrog{%s}innt{%s}sug{%s}dyse{%s}" % (wall, wall, sug, dyse)
     bc = lambda far, wall, sug="type zeroGradient;", dyse="type zeroGradient;": "boundaryField{" + ("side2{type slip;}" if re.search(r"y\d+$", name) else "sym{type symmetryPlane;}") + "side{type slip;}inn{%s}ut{%s}" % far + vegg(wall, sug, dyse) + "}"
@@ -83,7 +85,7 @@ def solve(root, name, al, it):
     w(c / "0/k", H("volScalarField", "k") + f"dimensions [0 2 -2 0 0 0 0];internalField uniform {k};" + bc(fs(k), f"type kqRWallFunction;value uniform {k};", dyse=f"type fixedValue;value uniform {1.5 * (.05 * gass[1])**2};"))
     w(c / "0/omega", H("volScalarField", "omega") + f"dimensions [0 0 -1 0 0 0 0];internalField uniform {om};" + bc(fs(om), f"type omegaWallFunction;value uniform {om};", dyse=f"type fixedValue;value uniform {np.sqrt(1.5) * .05 * gass[1] / .09**.25 / .0025};"))
     w(c / "0/nut", H("volScalarField", "nut") + f"dimensions [0 2 -1 0 0 0 0];internalField uniform {k/om};" + bc(("type calculated;value uniform 0;",) * 2, "type nutUSpaldingWallFunction;value uniform 0;", *("type calculated;value uniform 0;",) * 2))
-    w(c / "constant/transportProperties", H("dictionary", "transportProperties") + f"transportModel Newtonian;nu {d.NU};")
+    w(c / "constant/transportProperties", H("dictionary", "transportProperties") + f"transportModel Newtonian;nu {seig(name)};")
     w(c / "constant/turbulenceProperties", H("dictionary", "turbulenceProperties") + "simulationType RAS;RAS{RASModel kOmegaSST;turbulence on;printCoeffs off;}")
     w(c / "system/controlDict", H("dictionary", "controlDict") + f"""application simpleFoam;startFrom startTime;startTime 0;stopAt endTime;endTime {it};deltaT 1;writeControl timeStep;writeInterval 50;purgeWrite 0;writeFormat ascii;""")
     w(c / "system/fvSchemes", H("dictionary", "fvSchemes") + "ddtSchemes{default steadyState;}gradSchemes{default cellLimited Gauss linear 1;}divSchemes{default none;div(phi,U) bounded Gauss linearUpwind grad(U);div(phi,k) bounded Gauss upwind;div(phi,omega) bounded Gauss upwind;div((nuEff*dev2(T(grad(U))))) Gauss linear;div(div(phi,U)) Gauss linear;}laplacianSchemes{default Gauss linear limited 0.5;}interpolationSchemes{default linear;}snGradSchemes{default limited 0.5;}wallDist{method meshWave;}")

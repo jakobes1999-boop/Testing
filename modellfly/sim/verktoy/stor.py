@@ -118,7 +118,7 @@ def pakk():
     for p,hu,t in b.flate(lambda t:'building' in t):
         if len(p)>3: dr.polygon([((a-XA)/2,(YA+BY-c)/2) for a,c in p],fill=1)
     H=np.clip(O-D,0,126); H[H<2]=0; mx=lambda A:A.reshape(NY//2,2,NX//2,2); m2=np.sort(mx(H).transpose(0,2,1,3).reshape(NY//2,NX//2,4),-1)[...,2]; bb=mx(np.asarray(im)).sum((1,3))>1; Image.fromarray(np.where(bb,128,0).astype(np.uint8)|np.round(m2).clip(0,127).astype(np.uint8)).save(U+'s_hinder.png',optimize=True)
-    json.dump(dict(x0=XA,y0=YA,bx=BX,by=BY,d=5,trs=3.8,sted=json.load(open('steder.json')) if os.path.exists('steder.json') else {}),open(U+'s_meta.json','w'),ensure_ascii=False)
+    json.dump(dict(x0=XA,y0=YA,bx=BX,by=BY,d=5,trs=3.8,sted=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'steder.json')))),open(U+'s_meta.json','w'),ensure_ascii=False)
     for f in ['s_hus.bin','s_hus.json','s_navn.json','s_traer.bin']+[f's_bakke{i}.jpg' for i in range(6)]: shutil.copy(f,U+f)
     os.system(f"ls -la {U}s_* | awk '{{print $5,$9}}'")
 if __name__=='__main__': k=sys.argv[1]; bakke(int(sys.argv[2])) if k=='bakke' else globals()[k]()

@@ -8,12 +8,13 @@ B = lambda x0, x1, y0, y1, z0, z1: trimesh.creation.box(bounds=((x0, y0, z0), (x
 S = lambda p, q, r, n=32: trimesh.creation.cylinder(r, segment=(p, q), sections=n)
 def kropp():
     import innlop_varianter as iv; hel = iv.hel; r_ = g.ror
-    rygg = r_([(424, 0, 17, 6, 5), (440, 0, 17, 11.5, 10.2), (460, 0, 17, 13.4, 12), (482, 0, 17, 12.8, 11.6), (505, 0, 15, 8, 7.5), (530, 0, 13, 4, 4)])   # liten rygg over halens servo
+    rygg = r_([(424, 0, 17, 6, 5), (440, 0, 17, 12.3, 10.6), (457, 0, 17, 15., 13), (484, 0, 17, 14.8, 12.8), (508, 0, 15, 8.6, 8), (535, 0, 13, 4, 4)])   # liten rygg over halens servo
     ytre = U(iv.ytre, *iv.f22kappe, rygg); kanal = U(*iv.f22, iv.bak); vid = U(*[iv.kantkanal("f22", s, 1.) for s in (1, -1)])
     rom = K(U(B(155, 236, -17, 17, -10.2, 14), B(158, 318, -11.3, 11.3, -15.2, 17.9)), vid)
     luke = B(175, 318, -14, 14, 17.4, 60)
-    kabel = U(S((300, 0, 21.4), (440, 0, 21.4), 1.9, 16), S((436, 0, 24.7), (470, 0, 24.7), 1.7, 16), S((156, 0, 14), (300, 0, 16), 2.6, 16)); lomme = S((371.5, 0, Z), (409.3, 0, Z), 18.75, 72)
-    servo = U(*[B(427.5, 448, s * 47 - 10.5, s * 47 + 10.5, -4.6, 30) for s in (1, -1)], B(459, 481, -9.5, 9.5, 18.7, 40), *[S((438, s * 40, 3), (438, s * 14, 18.5), 1.9, 16) for s in (1, -1)])
+    kabel = U(S((300, 0, 21.4), (366, 0, 21.4), 1.9, 16), S((365, 0, 21.4), (440, 0, 21.9), 1.9, 16), S((439, 0, 23.6), (470, 0, 24.7), 1.7, 16), S((156, 0, 14), (300, 0, 16), 2.6, 16)); lomme = S((371.5, 0, Z), (409.3, 0, Z), 18.75, 72)
+    servo = U(*[B(421.6, 448.2, s * 47 - 10.5, s * 47 + 10.5, -4.6, 30) for s in (1, -1)], B(456.7, 483.3, -10.3, 10.3, 18.7, 40),   # EMAX ES9251 II er 26 x 20 x 8 mm
+              *[S((438, s * 40, 3), (438, s * 14, 18.5), 1.9, 16) for s in (1, -1)])
     ring = U(S((XS - 3.2, 0, Z), (XS + 3.2, 0, Z), 21.6, 72), S((XS, -41, Z), (XS, 41, Z), 3.7))
     kant = K(U(*[B(152, 318, *sorted((s * 39.94, s * 40.06)), -30, 30) for s in (1, -1)]), vid, kanal)   # snitt som gir en tynn vegg på langs i nesekanten
     return ytre, kanal, [rom, luke, kabel, lomme, servo, ring, kant]

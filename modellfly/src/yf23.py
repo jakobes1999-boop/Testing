@@ -6,7 +6,7 @@ from geometry import naca_half, loft
 Z = 1.5; B2 = 220.; SW = np.radians(40.); T = np.tan(SW); DV = 35.; X0, XB = 205. + DV, 614. + DV   # vingens for- og bakkant krysser senterlinjen her
 TC, EDGE = .062, .6; VIFTE = 440.; XT = 657.; XEND = 706.; TW = 3.; XL = X0 + 28.; TIP = X0 + B2 * T; TIPB = XB - B2 * T                       # viftens forkant, dyseåpning, bakkroppens slutt
 FLAP = dict(y0=62., y1=196., chord=42.); HALE = dict(x_le=501., cr=184., ct=32., l=158., vinkel=40., y=31., z=6., dreie=.46)
-CG = 360.
+CG = 347.
 x_le = lambda y: X0 + np.abs(y) * T
 x_te = lambda y: XB - np.abs(y) * T
 KROPP = np.array([(0, .5), (8, 5.5), (25, 11.5), (55, 18.5), (95, 24.5), (140, 28.5), (190, 31), (228, 32.3), (XL, 33.4)])

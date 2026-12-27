@@ -17,4 +17,4 @@ def korp():
     return dict(navn="KORP mini", deler=P, nese=[0, float(8), 45 - 358.], dyse=[0, 0, 677 - 358.], lengde=688, spenn=440)
 if __name__ == "__main__":
     for n in sys.argv[1:] or ["korp"]:
-        r = korp() if n == "korp" else __import__("yf23").eksport(pk); (UT / f"fly_{n}.json").write_text(json.dumps(r)); print(n, [(q[0], len(q[2][1]) * 3 // 4 // 6) for q in r["deler"]], (UT / f"fly_{n}.json").stat().st_size)
+        r = korp() if n == "korp" else __import__({"sr71": "sr71"}.get(n, "yf23")).eksport(pk); (UT / f"fly_{n}.json").write_text(json.dumps(r)); print(n, [(q[0], len(q[2][1]) * 3 // 4 // 6) for q in r["deler"]], (UT / f"fly_{n}.json").stat().st_size)

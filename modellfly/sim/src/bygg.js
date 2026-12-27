@@ -37,6 +37,6 @@ void main(){ vec3 N=normalize(n); vec3 alb=pow(c,vec3(2.2)); { float gm=dot(alb,
     g.setAttribute('position', new THREE.InterleavedBufferAttribute(a, 3, 0)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Int8Array(buf, o + n * 8, n * 4), 4), 3, 0, true)); g.setAttribute('uv2_', new THREE.BufferAttribute(new Int16Array(buf, o + n * 12, n * 2), 2)); g.setAttribute('farge', new THREE.BufferAttribute(new Uint8Array(buf, o + n * 16, n * 4), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf, o + n * 20, ni), 1));
     const m = new THREE.Mesh(g, mat); m.position.set(cx, z0, cz); m.scale.setScalar(.02); m.updateMatrix(); m.matrixAutoUpdate = false; g.computeBoundingSphere(); if (det) m.userData.det = [cx, cz]; G.add(m);
   }
-  G.userData.naer = (x, z, R) => { for (const m of G.children) if (m.userData.det) m.visible = Math.hypot(m.userData.det[0] - x, m.userData.det[1] - z) < R; };   // små detaljer tegnes bare i nærheten
+  G.userData.mat = mat; G.userData.naer = (x, z, R) => { for (const m of G.children) if (m.userData.det) m.visible = Math.hypot(m.userData.det[0] - x, m.userData.det[1] - z) < R; };   // små detaljer tegnes bare i nærheten
   return G;
 }

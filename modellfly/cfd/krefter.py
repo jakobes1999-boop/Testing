@@ -1,11 +1,12 @@
 """Krefter med viften i drift. Skiller viftens skyv (bruttostråle minus innbremsing av inntaksluft) fra luftkreftene på flyet.
 python krefter.py <case> ... -> CL, CD, Cm om XREF, og for halv modell sidekraft og moment fra den ene siden (til ror)."""
 import sys, re, json, numpy as np; from pathlib import Path; from functools import lru_cache
-from run_cfd import V, d, luft
+from run_cfd import d, luft, fart, SK
 from forces import body, scal, vec, field
-XREF = {"k": .358, "y": .372}; INN = {"k": (.250, .047, -.0105), "y": (.272, .047, -.011)}; INN2 = (.307, .047, -.011)   # yf2: inntaket flyttet bakover
+XREF = {"k": .358, "y": .372, "s": .585 * .7}; INN = {"k": (.250, .047, -.0105), "y": (.272, .047, -.011), "s": (.7 * .53, .7 * .148, 0.)}; INN2 = (.307, .047, -.011)   # yf2: inntaket flyttet bakover
 def ref(n):
     if n[0] == "y": import yf23; return yf23.planform()
+    if n[0] == "s": import sr71; q = sr71.planform(); return dict(S=q["S"] * .49, b=q["b"] * .7, MAC=q["MAC"] * .7)
     d.sett(**d.KAND["k11"][0]); return d.planform()
 @lru_cache(3)
 def geom(mesh):
@@ -25,7 +26,7 @@ def geom(mesh):
 def rand(p, nv, nf):
     t = p.read_text(); t = t[t.index("boundaryField"):]; t = t[re.search(r"\b%s\b" % nv, t).start():]; t = t[:t.index("}")]; m = re.search(r"value\s+nonuniform List<scalar>\s*(\d+)\s*\(", t); return np.array(t[m.end():t.index(")", m.end())].split(), float) if m else np.zeros(nf)
 def krefter(case, tm):
-    case = Path(case); al = np.radians(float(re.search(r"_a([-\d.]+)$", case.name)[1])); G = geom(str((case / "constant/polyMesh").resolve())); T = case / str(tm); P = ref(case.name); p_ = field(T / "p", 1)[:, 0]; U_ = field(T / "U", 3)
+    case = Path(case); V = fart(case.name); al = np.radians(float(re.search(r"_a([-\d.]+)$", case.name)[1])); G = geom(str((case / "constant/polyMesh").resolve())); T = case / str(tm); P = ref(case.name); p_ = field(T / "p", 1)[:, 0]; U_ = field(T / "U", 3)
     ym = re.search(r"y(\d+)_a", case.name); xr = np.array([XREF[case.name[0]], 0, .0015]); F = np.zeros(3); M = np.zeros(3); drift = "sug" in G; gass = luft(case.name); Fv_ = 0.; Q = 0.
     be = np.radians(float(ym[1])) if ym else 0.; R = np.array([[np.cos(be), -np.sin(be), 0], [np.sin(be), np.cos(be), 0], [0, 0, 1.]])   # nettet er dreid -beta om z i (0,345, 0); R fører til flyakser
     x0 = np.array([.345, 0, 0]); ak = lambda q: (q - x0) @ R.T + x0

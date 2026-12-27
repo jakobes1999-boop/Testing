@@ -7,21 +7,23 @@ import design_mini as d; d.NU, d.RHO = 1.46e-5, 1.225
 os.environ.setdefault("WM_PROJECT_DIR", "/usr/share/openfoam")
 V = 8.0; XCG = 0.345
 # m/s i avsug og dyse: marsj (0,0147 m3/s) og full gass (0,028 m3/s), samme luftmengde inn og ut
-luft = lambda n: ((11.2, 18.1), (12.3, 15.4), (21.3, 34.4), (23.4, 29.2))[2 * ("full" in n) + (n[0] == "y")]
-DRIFT = lambda n: re.match(r"(k11|yf\d*)d", n)
+fart = lambda n: 25. if n[0] == "s" else V   # Blackbird regnes i 0,7 skala og høyere fart, så strømningen ligner 1 m fly i ca. 63 km/t
+SK = lambda n: .7e-3 if n[0] == "s" else 1e-3
+luft = lambda n: ((43.1, 37.9), (59.2, 52.0))["full" in n] if n[0] == "s" else ((11.2, 18.1), (12.3, 15.4), (21.3, 34.4), (23.4, 29.2))[2 * ("full" in n) + (n[0] == "y")]
+DRIFT = lambda n: re.match(r"(k11|yf\d*|sr\d*)d", n)
 def soner(c, m, lab, name, lev, ym):
     """Skriver STL med navngitte soner: skrog, innt (inntak og kile, finere nett), sug og dyse. m er i meter."""
     import trimesh; import cfd_skall_mini as g
-    lo, hi = g.INNT if name[0] == "k" else __import__("yf23").INNT; ko = m.triangles_center * 1e3
-    if ym: ko = trimesh.transform_points(ko, trimesh.transformations.rotation_matrix(np.radians(float(ym[1])), (0, 0, 1), (XCG * 1e3, 0, 0)))
+    lo, hi = g.INNT if name[0] == "k" else __import__("sr71" if name[0] == "s" else "yf23").INNT; ko = m.triangles_center / SK(name); sk = SK(name) * 1e3; yj = .1036 if name[0] == "s" else 0.
+    if ym: ko = trimesh.transform_points(ko, trimesh.transformations.rotation_matrix(np.radians(float(ym[1])), (0, 0, 1), (XCG / SK(name), 0, 0)))
     ko[:, 1] = abs(ko[:, 1]); lab = np.where((lab == 0) & np.all((ko > lo) & (ko < hi), 1), 3, lab); ut = []
     for k, nv in ((0, "skrog"), (3, "innt"), (1, "sug"), (2, "dyse")):
         ut.append("solid %s\n" % nv + "".join("facet normal %.6g %.6g %.6g\nouter loop\n" % tuple(a) + "".join("vertex %.7g %.7g %.7g\n" % tuple(q) for q in t) + "endloop\nendfacet\n" for a, t in zip(m.face_normals[lab == k], m.triangles[lab == k])) + "endsolid %s\n" % nv)
     (c / "constant/triSurface/fly.stl").write_text("".join(ut)); W = "patchInfo{type wall;}"; Q = "patchInfo{type patch;}"
     return ("regions{skrog{name skrog;}innt{name innt;}sug{name sug;}dyse{name dyse;}}",
             f"regions{{skrog{{level ({lev} {lev+1});{W}}}innt{{level ({lev+1} {lev+2});{W}}}sug{{level ({lev+1} {lev+1});{Q}}}dyse{{level ({lev+1} {lev+1});{Q}}}}}",
-            f"innb{{type searchableBox;min ({lo[0]/1e3-.01} {-hi[1]/1e3-.01 if ym else -1} {lo[2]/1e3-.006});max ({hi[0]/1e3} {hi[1]/1e3+.01} {hi[2]/1e3+.004});}}straale{{type searchableCylinder;point1 (0.66 0 0.0015);point2 (1.0 0 0.0015);radius 0.03;}}",
-            f"innb{{mode inside;levels ((1e15 {lev if ym else lev+1}));}}straale{{mode inside;levels ((1e15 {lev}));}}")
+            f"innb{{type searchableBox;min ({sk*lo[0]/1e3-.01} {-sk*hi[1]/1e3-.01 if ym else -1} {sk*lo[2]/1e3-.006});max ({sk*hi[0]/1e3} {sk*hi[1]/1e3+.01} {sk*hi[2]/1e3+.004});}}" + "".join(f"straale{i}{{type searchableCylinder;point1 (0.63 {y} 0.0015);point2 (1.0 {y} 0.0015);radius 0.03;}}" for i, y in enumerate((yj, -yj) if ym and yj else (yj,))),
+            f"innb{{mode inside;levels ((1e15 {lev if ym or name[0] == 's' else lev+1}));}}" + "".join(f"straale{i}{{mode inside;levels ((1e15 {lev - (name[0] == 's')}));}}" for i in range(2 if ym and yj else 1)))
 P = d.planform()
 H = lambda c, o: "FoamFile{version 2.0;format ascii;class %s;object %s;}\n" % (c, o)
 KW = r"\b(hex|simpleGrading|levels|vertices|blocks|boundary|faces|features|level|levels|min|max|locationInMesh|patches|CofR|liftDir|dragDir|pitchAxis|libs)\("
@@ -35,7 +37,7 @@ def mesh(root, name, flaps, hale, lev):
     if kd: vg, d.VHALE[name] = d.KAND[kd[0]]; d.VHALE[kd[0]] = d.VHALE[name]; d.sett(**vg)
     c = root / f"mesh_{name}"; shutil.rmtree(c, ignore_errors=True); c.mkdir(parents=True)
     drift = DRIFT(name)   # k11d..., yfd...: åpne inntak, avsug og stråle
-    if drift: m, lab = (g.bygg_drift(flaps, hale) if name[0] == "k" else __import__("yf23").bygg_drift(flaps, hale)); m.apply_scale(1e-3)
+    if drift: m, lab = (g.bygg_drift(flaps, hale) if name[0] == "k" else __import__("sr71" if name[0] == "s" else "yf23").bygg_drift(flaps, hale)); m.apply_scale(SK(name))
     else: m = __import__("yf23").bygg(flaps, hale) if name.startswith("yf") else g.bygg(flaps, hale, next((k for k in ("tett", "opp") if k in name), "bak") if name.startswith("v") else (name if kd else None)); m.apply_scale(1e-3)
     ym = re.search(r"y(\d+)$", name)  # navn som slutter på y<grader>: hel modell i skrå luftstrøm
     if ym: import trimesh; m.apply_transform(trimesh.transformations.rotation_matrix(-np.radians(float(ym[1])), (0, 0, 1), (XCG, 0, 0)))
@@ -69,7 +71,7 @@ mergeTolerance 1e-6;""")
     sh(["blockMesh"], c, "log.block"); sh(["surfaceFeatureExtract"], c, "log.feat"); sh(["snappyHexMesh", "-overwrite"], c, "log.snappy"); sh(["checkMesh"], c, "log.check")
 
 def solve(root, name, al, it):
-    c = root / f"{name}_a{al:g}"; shutil.rmtree(c, ignore_errors=True); (c / "constant").mkdir(parents=True)
+    V = fart(name); c = root / f"{name}_a{al:g}"; shutil.rmtree(c, ignore_errors=True); (c / "constant").mkdir(parents=True)
     (c / "constant/polyMesh").symlink_to(root / f"mesh_{name}/constant/polyMesh")
     a = np.radians(al); u = f"({V*np.cos(a):.6f} 0 {V*np.sin(a):.6f})"; k = 1.5 * (0.003 * V) ** 2; om = k / (5 * d.NU)
     drift = DRIFT(name); gass = luft(name)

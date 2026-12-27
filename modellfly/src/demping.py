@@ -39,9 +39,15 @@ def yf():
     for sd in (1, -1):
         stripe(xl, xi, np.linspace(0, 40, 4), 14, sd, "kh" if sd > 0 else "kv", L); stripe(xl, xt, y, 10, sd, "vh" if sd > 0 else "vv", L); p0, u = Y.akse(sd); h = Y.HALE; A = np.array([h["x_le"], sd * h["y"], h["z"]]); B = A + u * h["l"] + [h["l"] * Y.T, 0, 0]; P = [(A, h["cr"]), (B, h["ct"])]; flate(*(P if sd > 0 else P[::-1]), 8, 5, "hh" if sd > 0 else "hv", L)
     return Fly(L, pf["S"], pf["b"], pf["MAC"], (Y.CG / 1e3, 0, .0015)), dict(flap=(("vh", .78), ("vv", .78)), hale=(("hh", 0.), ("hv", 0.)))
+def sr():
+    import sr71 as Y; L = []; pf = Y.planform(); x = np.linspace(0, Y.XTT, 6000); w = Y.bredde(x); xl = lambda y: float(np.interp(y, np.maximum.accumulate(w), x)) if y > .6 else 4.; xt = lambda y: float(Y.x_te(y)); y = np.unique(np.r_[np.linspace(0, 27, 4), np.linspace(27, 33, 2), np.linspace(33, 117, 8), np.linspace(117, 179, 5), np.linspace(179, 243, 6), np.linspace(243, 256, 2)])
+    for sd in (1, -1):
+        for a, b in zip(y[:-1], y[1:]): m = (a + b) / 2; stripe(xl, (lambda y: 985.) if m < 27 else xt, [a, b], 12, sd, ("eh" if sd > 0 else "ev") if 33 < m < 117 or 179 < m < 243 else "k", L)
+        h = Y.FIN; p1, u = Y.fin_akse(sd); A = np.array([h["x"], sd * Y.YG, h["z"]]); B = A + u * h["h"] + [h["h"] * np.tan(np.radians(h["sveip"])), 0, 0]; P = [(A, h["cr"]), (B, h["ct"])]; flate(*(P if sd > 0 else P[::-1]), 6, 5, "hh" if sd > 0 else "hv", L); C = np.array([Y.XLIP, sd * Y.YG, -26.]); P = [(C, 380.), (C + [0, 0, 51.], 380.)]; flate(*(P if sd > 0 else P[::-1]), 2, 6, "gon", L)   # gondolene bidrar med sideflate
+    return Fly(L, pf["S"], pf["b"], pf["MAC"], (Y.CG / 1e3, 0, .001)), dict(flap=(("eh", .83), ("ev", .83)), hale=(("hh", 0.), ("hv", 0.)))
 if __name__ == "__main__":
     ut = {}
-    for nv, lag in (("korp", korp), ("yf23", yf)):
+    for nv, lag in (("korp", korp), ("yf23", yf), ("sr71", sr)):
         F, R = lag(); r = {}; e = 1e-3; k0 = F.loes(np.radians(4)); D = lambda **kw: {k: (F.loes(np.radians(4) + kw.get("al", 0), **{a: b for a, b in kw.items() if a != "al"})[k] - k0[k]) for k in k0}
         dr = np.radians(1.); r["alfa"] = {k: v / e for k, v in D(al=e).items()}
         for a in ("be", "p", "q", "r"): r[a] = {k: v / e for k, v in D(**{a: e}).items()}

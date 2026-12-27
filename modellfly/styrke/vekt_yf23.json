@@ -1,0 +1,92 @@
+{
+"1_nese": [
+"LW-PLA",
+7.8,
+85
+],
+"2_forkropp": [
+"LW-PLA",
+10.29,
+113
+],
+"3_viftekropp": [
+"LW-PLA",
+31.72,
+355
+],
+"4_vingekropp": [
+"LW-PLA",
+15.45,
+172
+],
+"5_bakkropp": [
+"LW-PLA",
+6.97,
+82
+],
+"flaperon_h": [
+"LW-PLA",
+2.75,
+48
+],
+"flaperon_v": [
+"LW-PLA",
+2.62,
+48
+],
+"hale_h": [
+"LW-PLA",
+7.67,
+89
+],
+"hale_v": [
+"LW-PLA",
+7.67,
+89
+],
+"kile_b": [
+"LW-PLA",
+1.3,
+38
+],
+"kile_f": [
+"LW-PLA",
+1.51,
+41
+],
+"luke": [
+"LW-PLA",
+1.6,
+16
+],
+"p_lager": [
+"PETG",
+0.88,
+10
+],
+"p_ringspant": [
+"PETG",
+3.14,
+14
+],
+"t_slitekant_b": [
+"TPU",
+1.1,
+5
+],
+"t_slitekant_f": [
+"TPU",
+0.96,
+4
+],
+"vinge_h": [
+"LW-PLA",
+7.03,
+83
+],
+"vinge_v": [
+"LW-PLA",
+7.1,
+83
+]
+}

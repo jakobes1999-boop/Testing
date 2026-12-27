@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 export const SOL = new THREE.Vector3(Math.sin(222 * Math.PI / 180) * Math.cos(42 * Math.PI / 180), Math.sin(42 * Math.PI / 180), -Math.cos(222 * Math.PI / 180) * Math.cos(42 * Math.PI / 180));
 export const U = {
-  tLys: { value: null }, uKart: { value: new THREE.Vector4() }, uSol: { value: SOL }, uSolF: { value: new THREE.Color(3.3, 3.0, 2.55) }, uHim: { value: new THREE.Color(.98, 1.2, 1.55) }, uBak: { value: new THREE.Color(.50, .50, .38) },
+  tLys: { value: null }, uKart: { value: new THREE.Vector4() }, uStor: { value: new THREE.Vector4(0, 0, 0, 0) }, uSol: { value: SOL }, uSolF: { value: new THREE.Color(3.3, 3.0, 2.55) }, uHim: { value: new THREE.Color(.98, 1.2, 1.55) }, uBak: { value: new THREE.Color(.50, .50, .38) },
   uDis: { value: new THREE.Color(.60, .72, .88) }, uDisT: { value: 1 / 9500 }, uTid: { value: 0 }, uFly: { value: new THREE.Vector4(0, -99, 0, .3) }, tSk: { value: null }, uSkM: { value: new THREE.Matrix4().makeScale(0, 0, 0) }, uSkH: { value: 0 }
 };
 export const LYS = /* glsl */`

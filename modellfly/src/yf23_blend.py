@@ -1,0 +1,4 @@
+"""Delene til de fotorealistiske YF-23-bildene. python yf23_blend.py <mappe>"""
+import sys, os, numpy as np, trimesh, yf23 as y, vifte_mini as vm; M = sys.argv[1]; D = y.deler3d(); cc = trimesh.util.concatenate; V = vm.deler(); fl = lambda m: m.copy().apply_translation((y.VIFTE, 0, y.Z)); L = lambda n, m: m.export(os.path.join(M, "yf23_" + n + ".stl"))
+s = D["skrog"]; kn = cc([y.kanal(1), y.kanal(-1), y.stralerør()]); c = s.triangles_center; n = np.concatenate([trimesh.proximity.closest_point(kn, q)[1] for q in np.array_split(c, len(c) // 2500 + 1)]); i = (n < .06) & (c[:, 0] > 262 + y.DV)
+L("skall", s.submesh([np.where(~i)[0]], append=True, repair=False)); L("inn", s.submesh([np.where(i)[0]], append=True, repair=False)); L("hale", cc([D["hale_h"], D["hale_v"]])); L("flaperon", cc([D["flap_h"], D["flap_v"]])); L("kile", D["kile"]); L("vifte", cc([fl(V[k]) for k in ("hus", "halekon", "motor")])); L("rotor", cc([fl(V[k]) for k in ("rotor", "nesekon")]))

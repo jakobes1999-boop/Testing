@@ -15,12 +15,12 @@ def inn(n, m):
     if not os.path.exists(B + n + ".stl"): return
     bpy.ops.wm.stl_import(filepath=B + n + ".stl"); o = bpy.context.selected_objects[0]; me = o.data; o.scale = (.001,) * 3; bpy.context.view_layer.objects.active = o; bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     import bmesh; q = bmesh.new(); q.from_mesh(me); bmesh.ops.remove_doubles(q, verts=q.verts, dist=2e-6); q.to_mesh(me); q.free(); me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(28)); me.materials.clear(); me.materials.append(m); o.parent = fly; return o
-kile = var in ("side", "f35", "oval", "f22")
-for n, m in ((var + "_skall", GRA), (var + "_inn", ORA), (var + "_plate", GUL), (var + "_rist", GUL), ("hale", GRA), ("flaperon", LYS), ("finner", GRA), ("vifte", HVIT), ("rotor", SORT), ("kile" if kile else "saale", ROD)): inn(n, m)
-naer = modus == "naer"; front = modus == "front"; modus = "gress" if naer else "luft" if front else modus
+kile = var in ("side", "f35", "oval", "f22", "yf23"); yf = var == "yf23"
+for n, m in ((("yf23_skall", GRA), ("yf23_inn", ORA), ("yf23_hale", GRA), ("yf23_flaperon", LYS), ("yf23_vifte", HVIT), ("yf23_rotor", SORT), ("yf23_kile", ROD)) if yf else ((var + "_skall", GRA), (var + "_inn", ORA), (var + "_plate", GUL), (var + "_rist", GUL), ("hale", GRA), ("flaperon", LYS), ("finner", GRA), ("vifte", HVIT), ("rotor", SORT), ("kile" if kile else "saale", ROD))): inn(n, m)
+bak = modus == "bak"; ovenfra = modus == "ovenfra"; modus = "gress" if bak or ovenfra else modus; naer = modus == "naer"; front = modus == "front"; modus = "gress" if naer else "luft" if front else modus
 if modus == "gress": fly.location = (-.36, 0, .041 if kile else .029); fly.rotation_euler = (math.radians(2.0), 0, 0)
 else:
-    under = var in ("dagens", "kinn", "mig", "f35", "oval", "f22")
+    under = var in ("dagens", "kinn", "mig", "f35", "oval", "f22", "yf23")
     if front: fly.location = (-.36, 0, 3.); fly.rotation_euler = (0, math.radians(1), 0)
     elif under:   # krenget sving: undersiden vender mot kameraet
         fly.location = (0, 0, 3.); M = Matrix.Rotation(math.radians(-8), 4, "Y") @ Matrix.Rotation(math.radians(-52), 4, "X"); fly.matrix_world = Matrix.Translation((0, 0, 3.)) @ M @ Matrix.Translation((-.36, 0, 0))
@@ -57,6 +57,7 @@ VIS = {"gress": ((-.98, -.92, .40), (-.01, .0, .035), 62)}
 OVER = ((-.95, -.80, 3.62), (-.02, 0, 3.01), 66); UNDER = ((-.98, -.98, 2.72), (-.02, 0, 3.0), 66)
 pos, mot, f = VIS["gress"] if modus == "gress" else (UNDER if under else OVER); 
 if naer: pos, mot, f = {"side": ((-.42, -.36, .175), (-.09, -.028, .058), 70), "rygg": ((-.42, -.30, .20), (-.08, 0, .062), 70)}.get(var, ((-.46, -.38, .06), (-.10, -.028, .022), 70))
+if yf and modus == "gress": pos, mot, f = ((1.12, -.62, .40), (.02, .0, .045), 62) if bak else ((-.30, -.05, 1.55), (.0, 0, .04), 62) if ovenfra else ((-.95, -.80, .34), (.0, .0, .045), 60)
 if front: pos, mot, f = (-1.42, -.012, 3.035), (0, -.002, 3.012), 118
 co.location = pos; co.rotation_euler = (Vector(mot) - Vector(pos)).to_track_quat("-Z", "Y").to_euler(); cam.lens = f; cam.dof.use_dof = True; cam.dof.focus_distance = (Vector((-.10, -.03, mot[2])) - Vector(pos)).length; cam.dof.aperture_fstop = (14. if naer else 9.) if modus == "gress" else 11.; cam.clip_end = 500
 sc.render.engine = "CYCLES"; c = sc.cycles; c.samples = SP; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.max_bounces = 7; sc.render.resolution_x = W; sc.render.resolution_y = round(W * .62); sc.render.resolution_percentage = 100; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = float(os.environ.get("EKSP", "0")); sc.render.image_settings.file_format = "PNG"; sc.render.filepath = os.path.abspath(ut); bpy.ops.render.render(write_still=True)

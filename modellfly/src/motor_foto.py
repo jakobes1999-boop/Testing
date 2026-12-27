@@ -35,6 +35,17 @@ elif scene == "v_kropp":
 elif scene == "v_benk":
     for n, m in (("nesekon", ORA), ("rotor", ORA), ("motor", SORT), ("hus", LYS), ("halekon", GUL), ("munning", LYS), ("stativ", GRA), ("vekt", ALU), ("skjerm", SORT)): inn("b_" + n, m)
     cam_, mot, f, gulv = (-1.7, -4.0, 1.7), (0, -.05, .52), 62, -.17
+elif scene.startswith("h_"):   # YF-23: halene
+    def glass(n, rgb, a): m = mat(n, rgb, .5); p = next(q for q in m.node_tree.nodes if q.type == "BSDF_PRINCIPLED"); p.inputs["Alpha"].default_value = a; return m
+    rolle = 0
+    if scene == "h_mek":
+        inn("h_snitt", GRA); inn("h_enkelt0", glass("gh", (.90, .55, .05), .30))
+        for n, m in (("aksling", SORT), ("lager", LYS), ("arm", ORA), ("servo", BLA), ("servoarm", ORA), ("stang", ALU)): inn("h_%s0" % n, m)
+        cam_, mot, f, gulv = (-.35, 2.55, 3.5), (-.80, .30, -.05), 56, -1.2
+    elif scene == "h_utslag":
+        inn("h_kropp", GRA); inn("h_flaps", LYS); inn("h_enkelt0", GUL); inn("h_enkelt20", glass("g1", (.8, .13, .02), .45)); inn("h_enkelt-20", glass("g2", (.03, .15, .6), .45)); cam_, mot, f, gulv = (1.9, 4.6, .9), (.25, .75, .45), 62, -1.2
+    else:
+        inn("h_kropp", GRA); inn("h_flaps", LYS); inn("h_hale_" + scene[2:], GUL); cam_, mot, f, gulv = (5.8, -1.6, 2.6), (-.6, 0, .25), 50, -1.2
 g = mat("gulv", (.80, .83, .86), .7); me = bpy.data.meshes.new("g"); n = 24; V = []; F = []     # hulkil: gulv som bøyer opp til bakvegg
 P = [(-6, 0)] + [(1.6, 0)] + [(1.6 + 1.5 * math.sin(a), 1.5 - 1.5 * math.cos(a)) for a in [math.pi / 2 * i / n for i in range(1, n + 1)]] + [(3.1, 9)]
 d = Vector((mot[0] - cam_[0], mot[1] - cam_[1], 0)).normalized(); s = Vector((-d.y, d.x, 0))
